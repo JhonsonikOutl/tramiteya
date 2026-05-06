@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TrámiteYa — Navegador Inteligente de Trámites</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Fraunces:wght@700;900&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%231F3864'/><text y='72' x='50' text-anchor='middle' font-size='62' font-family='serif' font-weight='900'><tspan fill='%23F4C430'>T</tspan><tspan fill='white'>Y</tspan></text></svg>">
 <style>
 /* ── Variables ── */
 :root {
   --amarillo: #F4C430;
   --azul: #1F3864;
-  --azulbar: #5480ce;
+  --azulBar: #3866b6;
   --rojo: #C0392B;
   --verde: #1E8449;
   --azul-claro: #D6E4F0;
@@ -126,7 +127,7 @@ select.input-field { cursor: pointer; }
 /* ── Layout con Sidebar ── */
 .app-layout { display: flex; min-height: 100vh; }
 .sidebar {
-  width: 240px; background: var(--azulbar); color: var(--blanco);
+  width: 240px; background: var(--azulBar); color: var(--blanco);
   display: flex; flex-direction: column; padding: 1.5rem 1rem;
   position: fixed; height: 100vh; z-index: 50;
 }
@@ -295,9 +296,9 @@ select.input-field { cursor: pointer; }
 
 /* ── Auth Pages ── */
 .auth-wrap { min-height: 100vh; display: flex; }
-.auth-side { flex: 1; background: var(--azul); color: white; padding: 3rem; display: flex; flex-direction: column; justify-content: center; max-width: 420px; }
+.auth-side { flex: 1; background: var(--azulBar); color: white; padding: 3rem; display: flex; flex-direction: column; justify-content: center; max-width: 420px; }
 .auth-side .logo { margin-bottom: 2rem; }
-.auth-side .logo .t2 { color: var(--blanco); }
+.auth-side .logo .t2 { color: var(--azul); }
 .auth-side h2 { font-family: 'Fraunces', serif; font-size: 2.2rem; font-weight: 900; margin-bottom: 1rem; line-height: 1.2; }
 .auth-side p { color: rgba(255,255,255,0.7); line-height: 1.6; margin-bottom: 2rem; }
 .auth-feature { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem; font-size: 0.95rem; }
@@ -336,14 +337,39 @@ select.input-field { cursor: pointer; }
 .filter-tab.active { background: var(--azul); color: var(--blanco); border-color: var(--azul); }
 
 /* ── Responsive ── */
+@media (max-width: 900px) {
+  .sidebar { width: 200px; }
+  .main-content { margin-left: 200px; }
+}
 @media (max-width: 768px) {
-  .sidebar { width: 100%; height: auto; position: relative; }
-  .main-content { margin-left: 0; }
-  .landing-hero { flex-direction: column; gap: 2rem; }
+  .sidebar {
+    width: 100%; height: auto; position: fixed;
+    bottom: 0; top: auto; flex-direction: row;
+    padding: 0.5rem; z-index: 100; overflow-x: auto;
+  }
+  .sidebar .logo { display: none; }
+  .sidebar .new-tramite-btn { display: none; }
+  .sidebar-nav { flex-direction: row; gap: 0; overflow-x: auto; }
+  .sidebar-item { flex-direction: column; font-size: 0.65rem; padding: 0.5rem 0.75rem; text-align: center; gap: 0.2rem; white-space: nowrap; }
+  .sidebar-divider { display: none; }
+  .sidebar-bottom { display: none; }
+  .main-content { margin-left: 0; padding: 1rem; padding-bottom: 80px; }
+  .navbar-pub nav { display: none; }
+  .navbar-pub .nav-actions { gap: 0.5rem; }
+  .landing-hero { flex-direction: column; gap: 2rem; padding: 2rem 1rem; }
+  .hero-title { font-size: 2rem; }
   .hero-visual { max-width: 100%; }
-  .benefit-grid { grid-template-columns: 1fr; }
+  .benefit-grid { grid-template-columns: 1fr; padding: 1rem; }
   .auth-side { display: none; }
-  .achievement-grid { grid-template-columns: 1fr; }
+  .auth-form { padding: 1.5rem; }
+  .topbar { flex-direction: column; align-items: flex-start; gap: 0.75rem; }
+  .topbar-badges { flex-wrap: wrap; }
+  .topbar-right { width: 100%; }
+  .search-bar { flex: 1; }
+  .achievement-grid { grid-template-columns: 1fr 1fr; }
+  .modal-box { padding: 1.5rem; margin: 1rem; }
+  .onboarding-card { padding: 1.5rem; }
+  .onboarding-wrap { padding: 1rem; align-items: flex-start; padding-top: 2rem; }
 }
 
 /* ── Toast ── */
@@ -367,7 +393,7 @@ select.input-field { cursor: pointer; }
     <div class="logo"><span class="t1">Trámi</span><span class="t2">te</span><span class="t3">Ya</span></div>
     <nav>
       <a href="#" onclick="showModal('modal-info', '🌐', 'Sección en construcción', 'Esta sección estará disponible próximamente.')">Servicios</a>
-      <a href="#" onclick="showModal('modal-info', '💰', 'Planes y precios', 'Plan Personal: $15.000/mes · Plan Empresarial: $35.000/mes · Plan Contador Pro: $80.000/mes')">Precios</a>
+      <a href="#" onclick="showModal('modal-planes')">Precios</a>
       <a href="#" onclick="showModal('modal-info', '❓', '¿Necesitas ayuda?', 'Escríbenos a soporte@tramiteya.co o llámanos al 601-555-0100')">Ayuda</a>
     </nav>
     <div class="nav-actions">
@@ -472,6 +498,7 @@ select.input-field { cursor: pointer; }
     </div>
     <div class="auth-form">
       <div class="auth-form-inner">
+        <button onclick="goTo('landing')" style="background:none;border:none;color:var(--azul);font-weight:600;cursor:pointer;margin-bottom:1.5rem;font-size:0.9rem;display:flex;align-items:center;gap:0.4rem;">← Volver al inicio</button>
         <h2>Iniciar sesión</h2>
         <p>Ingresa tus credenciales para continuar</p>
         <div class="input-group">
@@ -510,6 +537,7 @@ select.input-field { cursor: pointer; }
     </div>
     <div class="auth-form">
       <div class="auth-form-inner">
+        <button onclick="goTo('landing')" style="background:none;border:none;color:var(--azul);font-weight:600;cursor:pointer;margin-bottom:1.5rem;font-size:0.9rem;display:flex;align-items:center;gap:0.4rem;">← Volver al inicio</button>
         <h2>Crea tu cuenta gratis</h2>
         <p>Completa el formulario para empezar</p>
         <div class="input-group">
@@ -1300,11 +1328,11 @@ select.input-field { cursor: pointer; }
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem">
               <div class="input-group" style="margin:0">
                 <label>Nombre completo</label>
-                <input class="input-field" value="Jonathan Aldana Torres">
+                <input class="input-field" value="Jonathan Fabián Aldana Torres">
               </div>
               <div class="input-group" style="margin:0">
                 <label>Cédula de Ciudadanía</label>
-                <input class="input-field" value="x.xxx.xxx.xxx">
+                <input class="input-field" value="1.023.894.855">
               </div>
               <div class="input-group" style="margin:0">
                 <label>Correo electrónico</label>
@@ -1312,7 +1340,7 @@ select.input-field { cursor: pointer; }
               </div>
               <div class="input-group" style="margin:0">
                 <label>Teléfono de contacto</label>
-                <input class="input-field" value="+57 000 000 0000">
+                <input class="input-field" value="+57 322 713 9473">
               </div>
             </div>
           </div>
@@ -1561,27 +1589,55 @@ select.input-field { cursor: pointer; }
 
 <!-- Modal planes -->
 <div id="modal-planes" class="modal-overlay hidden">
-  <div class="modal-box" style="max-width:480px">
+  <div class="modal-box" style="max-width:560px">
     <button class="modal-close" onclick="closeModal('modal-planes')">✕</button>
-    <div class="modal-title">Cambiar plan</div>
+    <div class="modal-title" style="margin-bottom:0.25rem">Planes y precios</div>
     <div class="modal-desc">Elige el plan que mejor se adapte a tus necesidades</div>
-    <div class="plan-grid">
-      <div class="plan-item" onclick="showModal('modal-info','✅','Plan actualizado','Tu plan fue cambiado exitosamente.')">
-        <div><div class="plan-name">Plan Gratuito</div><div style="font-size:0.82rem;color:var(--gris-medio)">3 alertas · Funciones básicas</div></div>
-        <div class="plan-price">$0</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+      <!-- Gratuito -->
+      <div onclick="showModal('modal-info','✅','Plan Gratuito seleccionado','Tu plan fue cambiado al plan Gratuito.')" style="border:2px solid #e0e4ee;border-radius:12px;padding:1.25rem;cursor:pointer;transition:all 0.2s" onmouseover="this.style.borderColor='var(--azul)'" onmouseout="this.style.borderColor='#e0e4ee'">
+        <div style="font-size:1.5rem;margin-bottom:0.5rem">🆓</div>
+        <div style="font-weight:800;font-size:1rem;margin-bottom:0.25rem">Gratuito</div>
+        <div style="font-family:'Fraunces',serif;font-size:1.8rem;font-weight:900;color:var(--azul);margin-bottom:0.75rem">$0</div>
+        <div style="font-size:0.82rem;color:var(--gris-medio);line-height:1.6">
+          ✓ 3 alertas al mes<br>✓ Perfil básico<br>✓ 1 obligación activa<br>✗ Asistente IA<br>✗ Documentos
+        </div>
+        <button style="width:100%;margin-top:1rem;background:var(--gris-claro);border:none;padding:0.65rem;border-radius:8px;font-weight:700;cursor:pointer;color:var(--azul)">Seleccionar</button>
       </div>
-      <div class="plan-item current">
-        <div><div class="plan-name">Plan Personal ⭐</div><div style="font-size:0.82rem;color:var(--gris-medio)">Alertas ilimitadas · IA completa</div></div>
-        <div class="plan-price">$15k/mes</div>
+      <!-- Personal -->
+      <div style="border:2px solid var(--amarillo);border-radius:12px;padding:1.25rem;background:#fef9e7;position:relative">
+        <div style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--amarillo);color:var(--azul);font-size:0.75rem;font-weight:800;padding:0.2rem 0.75rem;border-radius:99px">ACTUAL</div>
+        <div style="font-size:1.5rem;margin-bottom:0.5rem">⭐</div>
+        <div style="font-weight:800;font-size:1rem;margin-bottom:0.25rem">Personal</div>
+        <div style="font-family:'Fraunces',serif;font-size:1.8rem;font-weight:900;color:var(--azul);margin-bottom:0.75rem">$15.000<span style="font-size:0.9rem;font-family:'DM Sans',sans-serif;font-weight:400">/mes</span></div>
+        <div style="font-size:0.82rem;color:var(--gris-medio);line-height:1.6">
+          ✓ Alertas ilimitadas<br>✓ Asistente IA completo<br>✓ Todos los documentos<br>✓ Guías paso a paso<br>✓ Soporte prioritario
+        </div>
+        <button style="width:100%;margin-top:1rem;background:var(--azul);color:white;border:none;padding:0.65rem;border-radius:8px;font-weight:700;cursor:pointer">Plan actual</button>
       </div>
-      <div class="plan-item" onclick="showModal('modal-info','🏢','Plan Empresarial seleccionado','Tu plan fue actualizado a Empresarial. Ahora tienes acceso para múltiples usuarios y trámites empresariales avanzados.')">
-        <div><div class="plan-name">Plan Empresarial</div><div style="font-size:0.82rem;color:var(--gris-medio)">Múltiples usuarios · Trámites empresariales</div></div>
-        <div class="plan-price">$35k/mes</div>
+      <!-- Empresarial -->
+      <div onclick="showModal('modal-info','🏢','Plan Empresarial','Tu plan fue actualizado a Empresarial. Ahora tienes acceso para múltiples usuarios y trámites empresariales avanzados.')" style="border:2px solid #e0e4ee;border-radius:12px;padding:1.25rem;cursor:pointer;transition:all 0.2s" onmouseover="this.style.borderColor='var(--azul)'" onmouseout="this.style.borderColor='#e0e4ee'">
+        <div style="font-size:1.5rem;margin-bottom:0.5rem">🏢</div>
+        <div style="font-weight:800;font-size:1rem;margin-bottom:0.25rem">Empresarial</div>
+        <div style="font-family:'Fraunces',serif;font-size:1.8rem;font-weight:900;color:var(--azul);margin-bottom:0.75rem">$35.000<span style="font-size:0.9rem;font-family:'DM Sans',sans-serif;font-weight:400">/mes</span></div>
+        <div style="font-size:0.82rem;color:var(--gris-medio);line-height:1.6">
+          ✓ Todo lo del Personal<br>✓ Hasta 5 usuarios<br>✓ Trámites empresariales<br>✓ Reportes avanzados<br>✓ API de integración
+        </div>
+        <button style="width:100%;margin-top:1rem;background:var(--gris-claro);border:none;padding:0.65rem;border-radius:8px;font-weight:700;cursor:pointer;color:var(--azul)">Seleccionar</button>
       </div>
-      <div class="plan-item" onclick="showModal('modal-info','👔','Plan Contador Pro seleccionado','Tu plan fue actualizado a Contador Pro. Gestiona múltiples clientes desde un solo panel.')">
-        <div><div class="plan-name">Plan Contador Pro</div><div style="font-size:0.82rem;color:var(--gris-medio)">Gestión múltiples clientes</div></div>
-        <div class="plan-price">$80k/mes</div>
+      <!-- Contador Pro -->
+      <div onclick="showModal('modal-info','👔','Plan Contador Pro','Tu plan fue actualizado a Contador Pro. Gestiona todos tus clientes desde un solo panel centralizado.')" style="border:2px solid #e0e4ee;border-radius:12px;padding:1.25rem;cursor:pointer;transition:all 0.2s" onmouseover="this.style.borderColor='var(--azul)'" onmouseout="this.style.borderColor='#e0e4ee'">
+        <div style="font-size:1.5rem;margin-bottom:0.5rem">👔</div>
+        <div style="font-weight:800;font-size:1rem;margin-bottom:0.25rem">Contador Pro</div>
+        <div style="font-family:'Fraunces',serif;font-size:1.8rem;font-weight:900;color:var(--azul);margin-bottom:0.75rem">$80.000<span style="font-size:0.9rem;font-family:'DM Sans',sans-serif;font-weight:400">/mes</span></div>
+        <div style="font-size:0.82rem;color:var(--gris-medio);line-height:1.6">
+          ✓ Todo lo del Empresarial<br>✓ Clientes ilimitados<br>✓ Panel multi-empresa<br>✓ Facturación automática<br>✓ Soporte dedicado 24/7
+        </div>
+        <button style="width:100%;margin-top:1rem;background:var(--gris-claro);border:none;padding:0.65rem;border-radius:8px;font-weight:700;cursor:pointer;color:var(--azul)">Seleccionar</button>
       </div>
+    </div>
+    <div style="text-align:center;margin-top:1rem;font-size:0.82rem;color:var(--gris-medio)">
+      💳 Cancela cuando quieras · Sin compromisos · Pago mensual en COP
     </div>
   </div>
 </div>
