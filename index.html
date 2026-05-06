@@ -1,0 +1,1931 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TrámiteYa — Navegador Inteligente de Trámites</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Fraunces:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* ── Variables ── */
+:root {
+  --amarillo: #F4C430;
+  --azul: #1F3864;
+  --azulbar: #5480ce;
+  --rojo: #C0392B;
+  --verde: #1E8449;
+  --azul-claro: #D6E4F0;
+  --gris-claro: #F5F6FA;
+  --gris-medio: #8A94A6;
+  --blanco: #FFFFFF;
+  --sombra: 0 4px 24px rgba(31,56,100,0.10);
+  --sombra-hover: 0 8px 32px rgba(31,56,100,0.18);
+  --radio: 12px;
+  --radio-btn: 8px;
+  --transicion: all 0.22s cubic-bezier(.4,0,.2,1);
+}
+
+/* ── Reset ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: var(--gris-claro); color: var(--azul); min-height: 100vh; }
+a { text-decoration: none; color: inherit; }
+button { cursor: pointer; font-family: inherit; border: none; outline: none; }
+input, select, textarea { font-family: inherit; outline: none; }
+
+/* ── Utilidades ── */
+.hidden { display: none !important; }
+.flex { display: flex; }
+.flex-col { flex-direction: column; }
+.items-center { align-items: center; }
+.justify-center { justify-content: center; }
+.justify-between { justify-content: space-between; }
+.gap-4 { gap: 1rem; }
+.gap-2 { gap: 0.5rem; }
+.w-full { width: 100%; }
+.text-center { text-align: center; }
+
+/* ── Logo ── */
+.logo { font-family: 'Fraunces', serif; font-size: 1.5rem; font-weight: 900; letter-spacing: -0.5px; }
+.logo .t1 { color: var(--amarillo); }
+.logo .t2 { color: var(--azul); }
+.logo .t3 { color: var(--rojo); }
+
+/* ── Botones ── */
+.btn-primary {
+  background: var(--azul); color: var(--blanco); padding: 0.75rem 1.5rem;
+  border-radius: var(--radio-btn); font-weight: 600; font-size: 0.95rem;
+  transition: var(--transicion); display: inline-flex; align-items: center; gap: 0.5rem;
+}
+.btn-primary:hover { background: #152a4e; transform: translateY(-1px); box-shadow: var(--sombra-hover); }
+.btn-secondary {
+  background: transparent; color: var(--azul); padding: 0.75rem 1.5rem;
+  border-radius: var(--radio-btn); font-weight: 600; font-size: 0.95rem;
+  border: 2px solid var(--azul); transition: var(--transicion);
+}
+.btn-secondary:hover { background: var(--azul-claro); }
+.btn-danger { background: var(--rojo); color: var(--blanco); padding: 0.75rem 1.5rem; border-radius: var(--radio-btn); font-weight: 600; transition: var(--transicion); }
+.btn-danger:hover { background: #a93226; }
+.btn-link { background: none; color: var(--azul); font-weight: 600; font-size: 0.9rem; text-decoration: underline; padding: 0; }
+
+/* ── Cards ── */
+.card {
+  background: var(--blanco); border-radius: var(--radio);
+  box-shadow: var(--sombra); padding: 1.5rem;
+}
+
+/* ── Inputs ── */
+.input-group { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 1rem; }
+.input-group label { font-weight: 600; font-size: 0.9rem; color: var(--azul); }
+.input-field {
+  width: 100%; padding: 0.75rem 1rem; border: 2px solid #E0E4EE;
+  border-radius: var(--radio-btn); font-size: 0.95rem; transition: var(--transicion);
+  background: var(--blanco);
+}
+.input-field:focus { border-color: var(--azul); box-shadow: 0 0 0 3px rgba(31,56,100,0.1); }
+select.input-field { cursor: pointer; }
+
+/* ── Badge ── */
+.badge { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.25rem 0.75rem; border-radius: 99px; font-size: 0.8rem; font-weight: 700; }
+.badge-rojo { background: #fdecea; color: var(--rojo); }
+.badge-amarillo { background: #fef9e7; color: #9A7D0A; }
+.badge-verde { background: #eafaf1; color: var(--verde); }
+.badge-azul { background: var(--azul-claro); color: var(--azul); }
+
+/* ── Modal Overlay ── */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 1000; animation: fadeIn 0.2s ease;
+}
+.modal-box {
+  background: var(--blanco); border-radius: var(--radio); padding: 2rem;
+  max-width: 440px; width: 90%; box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  border-top: 4px solid var(--amarillo); position: relative;
+  animation: slideUp 0.25s cubic-bezier(.4,0,.2,1);
+}
+.modal-close { position: absolute; top: 1rem; right: 1rem; background: none; font-size: 1.3rem; color: var(--gris-medio); }
+.modal-close:hover { color: var(--azul); }
+.modal-icon { font-size: 2.5rem; margin-bottom: 0.75rem; }
+.modal-title { font-family: 'Fraunces', serif; font-size: 1.4rem; font-weight: 700; color: var(--azul); margin-bottom: 0.5rem; }
+.modal-desc { color: var(--gris-medio); font-size: 0.95rem; margin-bottom: 1.5rem; line-height: 1.5; }
+.modal-actions { display: flex; gap: 0.75rem; flex-direction: column; }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+/* ── Navbar Pública ── */
+.navbar-pub {
+  background: var(--blanco); padding: 1rem 2rem;
+  display: flex; align-items: center; justify-content: space-between;
+  box-shadow: 0 2px 8px rgba(31,56,100,0.07); position: sticky; top: 0; z-index: 100;
+}
+.navbar-pub nav { display: flex; gap: 2rem; align-items: center; }
+.navbar-pub nav a { font-weight: 500; color: var(--gris-medio); transition: var(--transicion); }
+.navbar-pub nav a:hover { color: var(--azul); }
+.navbar-pub .nav-actions { display: flex; gap: 1rem; align-items: center; }
+
+/* ── Layout con Sidebar ── */
+.app-layout { display: flex; min-height: 100vh; }
+.sidebar {
+  width: 240px; background: var(--azulbar); color: var(--blanco);
+  display: flex; flex-direction: column; padding: 1.5rem 1rem;
+  position: fixed; height: 100vh; z-index: 50;
+}
+.sidebar .logo { margin-bottom: 2rem; padding: 0 0.5rem; }
+.sidebar-nav { flex: 1; display: flex; flex-direction: column; gap: 0.25rem; }
+.sidebar-item {
+  display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem;
+  border-radius: var(--radio-btn); font-weight: 500; font-size: 0.95rem;
+  cursor: pointer; transition: var(--transicion); color: rgba(255,255,255,0.75);
+}
+.sidebar-item:hover { background: rgba(255,255,255,0.12); color: var(--blanco); }
+.sidebar-item.active { background: var(--amarillo); color: var(--azul); font-weight: 700; }
+.sidebar-item.danger { color: #ff8a80; margin-top: auto; }
+.sidebar-item.danger:hover { background: rgba(192,57,43,0.25); color: #ff8a80; }
+.sidebar-divider { height: 1px; background: rgba(255,255,255,0.1); margin: 0.5rem 0; }
+.sidebar-bottom { margin-top: auto; }
+.sidebar .new-tramite-btn {
+  width: 100%; background: var(--amarillo); color: var(--azul);
+  padding: 0.75rem; border-radius: var(--radio-btn); font-weight: 700;
+  margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+  transition: var(--transicion);
+}
+.sidebar .new-tramite-btn:hover { background: #e6b800; transform: translateY(-1px); }
+
+.main-content { margin-left: 240px; flex: 1; padding: 2rem; min-height: 100vh; }
+.topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem; }
+.topbar-badges { display: flex; gap: 0.5rem; }
+.topbar-right { display: flex; align-items: center; gap: 1rem; position: relative; }
+.notif-btn { position: relative; background: none; font-size: 1.3rem; padding: 0.5rem; }
+.notif-dot { position: absolute; top: 4px; right: 4px; width: 8px; height: 8px; background: var(--rojo); border-radius: 50%; }
+.notif-dropdown {
+  position: absolute; top: 110%; right: 0; background: var(--blanco);
+  border-radius: var(--radio); box-shadow: var(--sombra-hover); width: 300px; z-index: 200;
+  border-top: 3px solid var(--amarillo); overflow: hidden;
+}
+.notif-item { padding: 1rem; border-bottom: 1px solid #f0f0f0; cursor: pointer; transition: var(--transicion); }
+.notif-item:hover { background: var(--gris-claro); }
+.notif-item h4 { font-size: 0.9rem; font-weight: 600; margin-bottom: 0.2rem; }
+.notif-item p { font-size: 0.8rem; color: var(--gris-medio); }
+
+/* ── Progress Bar ── */
+.progress-bar { height: 6px; background: #e0e4ee; border-radius: 99px; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--amarillo); border-radius: 99px; transition: width 0.5s ease; }
+
+/* ── Checkbox ── */
+.check-item {
+  display: flex; align-items: flex-start; gap: 0.75rem; padding: 1rem;
+  border: 2px solid #e0e4ee; border-radius: var(--radio-btn); cursor: pointer;
+  transition: var(--transicion); margin-bottom: 0.75rem;
+}
+.check-item:hover { border-color: var(--azul); background: var(--gris-claro); }
+.check-item.checked { border-color: var(--verde); background: #eafaf1; }
+.check-box {
+  width: 22px; height: 22px; border: 2px solid #d0d5e0; border-radius: 6px;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  transition: var(--transicion); font-size: 0.8rem;
+}
+.check-item.checked .check-box { background: var(--verde); border-color: var(--verde); color: white; }
+.check-text h4 { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.2rem; }
+.check-text p { font-size: 0.82rem; color: var(--gris-medio); }
+
+/* ── Step Guide ── */
+.step-item {
+  display: flex; gap: 1rem; padding: 1rem; border-radius: var(--radio-btn);
+  cursor: pointer; transition: var(--transicion); margin-bottom: 0.5rem;
+  border: 2px solid transparent;
+}
+.step-item:hover { background: var(--gris-claro); }
+.step-item.current { border-color: var(--amarillo); background: #fef9e7; }
+.step-item.done { background: #eafaf1; }
+.step-num {
+  width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center;
+  justify-content: center; font-weight: 700; font-size: 0.9rem; flex-shrink: 0;
+  background: #e0e4ee; color: var(--gris-medio);
+}
+.step-item.current .step-num { background: var(--amarillo); color: var(--azul); }
+.step-item.done .step-num { background: var(--verde); color: white; }
+.step-text h4 { font-weight: 600; font-size: 0.95rem; margin-bottom: 0.2rem; }
+.step-text p { font-size: 0.82rem; color: var(--gris-medio); }
+
+/* ── Chat ── */
+.chat-container { display: flex; flex-direction: column; height: 100%; }
+.chat-messages { flex: 1; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: 0.75rem; }
+.msg-bot, .msg-user { max-width: 85%; padding: 0.75rem 1rem; border-radius: 12px; font-size: 0.9rem; line-height: 1.5; }
+.msg-bot { background: var(--gris-claro); color: var(--azul); border-bottom-left-radius: 4px; align-self: flex-start; }
+.msg-user { background: var(--azul); color: white; border-bottom-right-radius: 4px; align-self: flex-end; }
+.chat-input-row { display: flex; gap: 0.5rem; padding: 1rem; border-top: 1px solid #eee; }
+.chat-input { flex: 1; padding: 0.75rem; border: 2px solid #e0e4ee; border-radius: 99px; font-size: 0.9rem; }
+.chat-input:focus { border-color: var(--azul); }
+.chat-send { background: var(--azul); color: white; padding: 0.75rem 1.25rem; border-radius: 99px; font-weight: 600; transition: var(--transicion); }
+.chat-send:hover { background: #152a4e; }
+
+/* ── Onboarding ── */
+.onboarding-wrap { min-height: 100vh; background: linear-gradient(135deg, #f5f6fa 0%, #e8edf7 100%); display: flex; align-items: center; justify-content: center; padding: 2rem; }
+.onboarding-card { background: var(--blanco); border-radius: 20px; box-shadow: var(--sombra-hover); padding: 2.5rem; max-width: 560px; width: 100%; }
+.option-btn {
+  width: 100%; padding: 1rem 1.25rem; border: 2px solid #e0e4ee; border-radius: var(--radio-btn);
+  text-align: left; font-size: 0.95rem; font-weight: 500; transition: var(--transicion);
+  background: var(--blanco); display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem;
+}
+.option-btn:hover { border-color: var(--azul); background: var(--gris-claro); }
+.option-btn.selected { border-color: var(--amarillo); background: #fef9e7; font-weight: 700; color: var(--azul); }
+.option-btn .radio { width: 20px; height: 20px; border: 2px solid #d0d5e0; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.option-btn.selected .radio { border-color: var(--amarillo); background: var(--amarillo); }
+.option-btn.selected .radio::after { content: '✓'; font-size: 0.7rem; font-weight: 700; color: var(--azul); }
+
+/* ── Obligation Card ── */
+.obl-card {
+  background: var(--blanco); border-radius: var(--radio); padding: 1.25rem;
+  box-shadow: var(--sombra); cursor: pointer; transition: var(--transicion);
+  border-left: 4px solid transparent; margin-bottom: 1rem;
+}
+.obl-card:hover { transform: translateY(-2px); box-shadow: var(--sombra-hover); }
+.obl-card.urgente { border-left-color: var(--rojo); }
+.obl-card.proxima { border-left-color: var(--amarillo); }
+.obl-card.atiempo { border-left-color: var(--verde); }
+.obl-card-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 0.5rem; }
+.obl-title { font-weight: 700; font-size: 1rem; margin-bottom: 0.25rem; }
+.obl-meta { font-size: 0.85rem; color: var(--gris-medio); display: flex; align-items: center; gap: 0.5rem; }
+.obl-arrow { color: var(--gris-medio); font-size: 1.2rem; }
+
+/* ── Doc Card ── */
+.doc-card { background: var(--blanco); border-radius: var(--radio); padding: 1.25rem; box-shadow: var(--sombra); display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; }
+.doc-info { display: flex; align-items: center; gap: 1rem; }
+.doc-icon { font-size: 2rem; }
+.doc-name { font-weight: 600; font-size: 0.95rem; }
+.doc-meta { font-size: 0.82rem; color: var(--gris-medio); }
+
+/* ── Profile ── */
+.profile-section { background: var(--blanco); border-radius: var(--radio); padding: 1.5rem; box-shadow: var(--sombra); margin-bottom: 1.25rem; }
+.profile-section h3 { font-weight: 700; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+.toggle { width: 48px; height: 26px; background: #ddd; border-radius: 99px; position: relative; cursor: pointer; transition: var(--transicion); flex-shrink: 0; }
+.toggle.on { background: var(--verde); }
+.toggle::after { content: ''; position: absolute; width: 20px; height: 20px; background: white; border-radius: 50%; top: 3px; left: 3px; transition: var(--transicion); box-shadow: 0 1px 4px rgba(0,0,0,0.2); }
+.toggle.on::after { left: 25px; }
+.danger-zone { border: 2px solid #fdecea; border-radius: var(--radio); padding: 1.25rem; background: #fff8f8; }
+.danger-zone h3 { color: var(--rojo); }
+
+/* ── Achievement Cards ── */
+.achievement-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin: 1.5rem 0; }
+.ach-card { background: var(--gris-claro); border-radius: var(--radio); padding: 1.25rem; text-align: center; }
+.ach-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+.ach-value { font-family: 'Fraunces', serif; font-size: 1.8rem; font-weight: 900; color: var(--azul); }
+.ach-label { font-size: 0.85rem; color: var(--gris-medio); margin-top: 0.25rem; }
+
+/* ── Landing ── */
+.landing-hero { min-height: 85vh; display: flex; align-items: center; padding: 4rem 2rem; max-width: 1100px; margin: 0 auto; gap: 4rem; }
+.hero-content { flex: 1; }
+.hero-tag { display: inline-flex; align-items: center; gap: 0.5rem; background: var(--azul-claro); color: var(--azul); padding: 0.4rem 1rem; border-radius: 99px; font-size: 0.85rem; font-weight: 600; margin-bottom: 1.5rem; }
+.hero-title { font-family: 'Fraunces', serif; font-size: 3rem; font-weight: 900; line-height: 1.1; margin-bottom: 1.25rem; }
+.hero-title span { color: var(--rojo); }
+.hero-sub { font-size: 1.1rem; color: var(--gris-medio); line-height: 1.6; margin-bottom: 2rem; max-width: 500px; }
+.hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+.hero-proof { display: flex; align-items: center; gap: 0.75rem; margin-top: 1.5rem; font-size: 0.9rem; color: var(--gris-medio); }
+.hero-visual { flex: 1; max-width: 440px; }
+.hero-card { background: var(--blanco); border-radius: 16px; padding: 1.5rem; box-shadow: var(--sombra-hover); border-top: 4px solid var(--amarillo); }
+.benefit-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; max-width: 1100px; margin: 0 auto; padding: 2rem; }
+.benefit-card { background: var(--blanco); border-radius: var(--radio); padding: 1.5rem; box-shadow: var(--sombra); text-align: center; transition: var(--transicion); }
+.benefit-card:hover { transform: translateY(-4px); box-shadow: var(--sombra-hover); }
+.benefit-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+.benefit-title { font-weight: 700; margin-bottom: 0.5rem; }
+.benefit-desc { font-size: 0.9rem; color: var(--gris-medio); line-height: 1.5; }
+.landing-footer { background: var(--azul); color: rgba(255,255,255,0.7); text-align: center; padding: 2rem; font-size: 0.9rem; }
+.landing-footer .logo { display: inline-flex; margin-bottom: 0.5rem; }
+.landing-footer .logo .t2 { color: var(--blanco); }
+
+/* ── Auth Pages ── */
+.auth-wrap { min-height: 100vh; display: flex; }
+.auth-side { flex: 1; background: var(--azul); color: white; padding: 3rem; display: flex; flex-direction: column; justify-content: center; max-width: 420px; }
+.auth-side .logo { margin-bottom: 2rem; }
+.auth-side .logo .t2 { color: var(--blanco); }
+.auth-side h2 { font-family: 'Fraunces', serif; font-size: 2.2rem; font-weight: 900; margin-bottom: 1rem; line-height: 1.2; }
+.auth-side p { color: rgba(255,255,255,0.7); line-height: 1.6; margin-bottom: 2rem; }
+.auth-feature { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem; font-size: 0.95rem; }
+.auth-feature .dot { width: 8px; height: 8px; background: var(--amarillo); border-radius: 50%; flex-shrink: 0; }
+.auth-form { flex: 1; display: flex; align-items: center; justify-content: center; padding: 3rem; background: var(--gris-claro); }
+.auth-form-inner { width: 100%; max-width: 400px; }
+.auth-form-inner h2 { font-family: 'Fraunces', serif; font-size: 1.8rem; font-weight: 900; margin-bottom: 0.5rem; }
+.auth-form-inner p { color: var(--gris-medio); margin-bottom: 2rem; font-size: 0.95rem; }
+.auth-link { text-align: center; margin-top: 1.25rem; font-size: 0.9rem; color: var(--gris-medio); }
+.auth-link a { color: var(--azul); font-weight: 600; }
+.forgot-link { text-align: right; margin-top: -0.5rem; margin-bottom: 1rem; }
+.forgot-link a { color: var(--azul); font-size: 0.88rem; font-weight: 600; }
+
+/* ── Countdown ── */
+.countdown-banner { background: #fdecea; border: 1.5px solid #f5c6cb; border-radius: var(--radio-btn); padding: 0.75rem 1rem; display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.5rem; }
+.countdown-num { font-family: 'Fraunces', serif; font-size: 1.4rem; font-weight: 900; color: var(--rojo); }
+
+/* ── Search ── */
+.search-bar { display: flex; align-items: center; gap: 0.5rem; background: var(--gris-claro); border: 2px solid transparent; border-radius: var(--radio-btn); padding: 0.6rem 1rem; transition: var(--transicion); }
+.search-bar:focus-within { border-color: var(--azul); background: var(--blanco); }
+.search-bar input { background: none; border: none; font-size: 0.95rem; flex: 1; }
+.search-bar span { color: var(--gris-medio); }
+
+/* ── Precios Modal ── */
+.plan-grid { display: grid; gap: 0.75rem; }
+.plan-item { border: 2px solid #e0e4ee; border-radius: var(--radio-btn); padding: 1rem; display: flex; align-items: center; justify-content: space-between; cursor: pointer; transition: var(--transicion); }
+.plan-item:hover { border-color: var(--azul); }
+.plan-item.current { border-color: var(--amarillo); background: #fef9e7; }
+.plan-name { font-weight: 700; font-size: 0.95rem; }
+.plan-price { font-family: 'Fraunces', serif; font-weight: 900; color: var(--azul); }
+
+/* ── Filter Tabs ── */
+.filter-tabs { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+.filter-tab { padding: 0.5rem 1.1rem; border-radius: 99px; font-weight: 600; font-size: 0.88rem; cursor: pointer; transition: var(--transicion); border: 2px solid #e0e4ee; background: var(--blanco); color: var(--gris-medio); }
+.filter-tab:hover { border-color: var(--azul); color: var(--azul); }
+.filter-tab.active { background: var(--azul); color: var(--blanco); border-color: var(--azul); }
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  .sidebar { width: 100%; height: auto; position: relative; }
+  .main-content { margin-left: 0; }
+  .landing-hero { flex-direction: column; gap: 2rem; }
+  .hero-visual { max-width: 100%; }
+  .benefit-grid { grid-template-columns: 1fr; }
+  .auth-side { display: none; }
+  .achievement-grid { grid-template-columns: 1fr; }
+}
+
+/* ── Toast ── */
+.toast {
+  position: fixed; bottom: 2rem; right: 2rem; background: var(--azul); color: white;
+  padding: 0.9rem 1.5rem; border-radius: var(--radio-btn); font-weight: 600;
+  box-shadow: var(--sombra-hover); z-index: 2000; animation: slideUp 0.3s ease;
+  border-left: 4px solid var(--amarillo);
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- PÁGINAS -->
+<!-- ═══════════════════════════════════════════════════════ -->
+
+<!-- LANDING -->
+<div id="page-landing">
+  <nav class="navbar-pub">
+    <div class="logo"><span class="t1">Trámi</span><span class="t2">te</span><span class="t3">Ya</span></div>
+    <nav>
+      <a href="#" onclick="showModal('modal-info', '🌐', 'Sección en construcción', 'Esta sección estará disponible próximamente.')">Servicios</a>
+      <a href="#" onclick="showModal('modal-info', '💰', 'Planes y precios', 'Plan Personal: $15.000/mes · Plan Empresarial: $35.000/mes · Plan Contador Pro: $80.000/mes')">Precios</a>
+      <a href="#" onclick="showModal('modal-info', '❓', '¿Necesitas ayuda?', 'Escríbenos a soporte@tramiteya.co o llámanos al 601-555-0100')">Ayuda</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="btn-secondary" onclick="goTo('login')">Iniciar sesión</button>
+      <button class="btn-primary" onclick="goTo('register')">Registrarse</button>
+    </div>
+  </nav>
+
+  <div class="landing-hero">
+    <div class="hero-content">
+      <div class="hero-tag">🇨🇴 Hecho para Colombia</div>
+      <h1 class="hero-title">Nunca más pagues una multa por un <span>trámite olvidado</span></h1>
+      <p class="hero-sub">TrámiteYa vigila tus fechas, te avisa a tiempo y te explica exactamente qué hacer — al precio de un café al mes.</p>
+      <div class="hero-actions">
+        <button class="btn-primary" style="font-size:1rem;padding:1rem 2rem" onclick="goTo('register')">Empezar gratis →</button>
+        <button class="btn-secondary" style="font-size:1rem;padding:1rem 2rem" onclick="goTo('login')">Ver demo</button>
+      </div>
+      <div class="hero-proof">
+        <div style="display:flex">
+          <div style="width:28px;height:28px;border-radius:50%;background:var(--azul-claro);border:2px solid white;margin-left:-4px;display:flex;align-items:center;justify-content:center;font-size:0.7rem">👤</div>
+          <div style="width:28px;height:28px;border-radius:50%;background:#d5f5e3;border:2px solid white;margin-left:-8px;display:flex;align-items:center;justify-content:center;font-size:0.7rem">👤</div>
+          <div style="width:28px;height:28px;border-radius:50%;background:#fef9e7;border:2px solid white;margin-left:-8px;display:flex;align-items:center;justify-content:center;font-size:0.7rem">👤</div>
+        </div>
+        +5.000 colombianos ya confían en nosotros
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem">
+          <div style="font-weight:700">Mis obligaciones 2026</div>
+          <div class="badge badge-rojo">3 urgentes</div>
+        </div>
+        <div class="obl-card urgente" style="margin-bottom:0.75rem;cursor:default">
+          <div class="obl-card-header">
+            <div>
+              <div class="obl-title">Renovación Cámara de Comercio</div>
+              <div class="obl-meta">📅 31 de marzo · <span class="badge badge-rojo">URGENTE</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="obl-card proxima" style="margin-bottom:0.75rem;cursor:default">
+          <div class="obl-card-header">
+            <div>
+              <div class="obl-title">Declaración de Renta</div>
+              <div class="obl-meta">📅 15 de mayo · <span class="badge badge-amarillo">Próxima</span></div>
+            </div>
+          </div>
+        </div>
+        <div style="text-align:center;padding:0.75rem;background:var(--gris-claro);border-radius:var(--radio-btn);font-size:0.85rem;color:var(--gris-medio)">
+          ✅ 4 obligaciones más vigiladas automáticamente
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="background:var(--blanco);padding:3rem 2rem">
+    <div style="text-align:center;margin-bottom:2rem">
+      <h2 style="font-family:'Fraunces',serif;font-size:2rem;font-weight:900">Todo lo que necesitas en un solo lugar</h2>
+      <p style="color:var(--gris-medio);margin-top:0.5rem">Diseñado para colombianos que no tienen tiempo que perder en burocracia</p>
+    </div>
+    <div class="benefit-grid">
+      <div class="benefit-card">
+        <div class="benefit-icon">🔔</div>
+        <div class="benefit-title">Alertas automáticas</div>
+        <div class="benefit-desc">Te avisamos 30, 15 y 5 días antes de cada vencimiento. Sin sorpresas.</div>
+      </div>
+      <div class="benefit-card">
+        <div class="benefit-icon">🗺️</div>
+        <div class="benefit-title">Guía paso a paso</div>
+        <div class="benefit-desc">Instrucciones claras en lenguaje simple. Sin términos jurídicos complicados.</div>
+      </div>
+      <div class="benefit-card">
+        <div class="benefit-icon">🔄</div>
+        <div class="benefit-title">Siempre actualizado</div>
+        <div class="benefit-desc">Monitoreamos los portales del Estado. Si algo cambia, tú eres el primero en saberlo.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="landing-footer">
+    <div class="logo"><span class="t1">Trámi</span><span class="t2">te</span><span class="t3">Ya</span></div>
+    <p style="margin-top:0.5rem">© 2026 TrámiteYa. Transparencia y Poder Ciudadano en Colombia.</p>
+    <div style="display:flex;gap:1.5rem;justify-content:center;margin-top:1rem">
+      <a href="#" onclick="showModal('modal-info','📋','Política de Privacidad','Tus datos están protegidos con encriptación bancaria y nunca son compartidos con terceros.')" style="color:rgba(255,255,255,0.6)">Privacidad</a>
+      <a href="#" onclick="showModal('modal-info','📄','Términos de Uso','Al usar TrámiteYa aceptas nuestros términos de servicio. Consulta el documento completo en nuestro sitio.')" style="color:rgba(255,255,255,0.6)">Términos</a>
+      <a href="#" onclick="showModal('modal-info','📞','Contacto','soporte@tramiteya.co · +57 601 555 0100 · Lunes a Viernes 8am-6pm')" style="color:rgba(255,255,255,0.6)">Contacto</a>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div id="page-login" class="hidden">
+  <div class="auth-wrap">
+    <div class="auth-side">
+      <div class="logo"><span class="t1">Trámi</span><span class="t2">te</span><span class="t3">Ya</span></div>
+      <h2>Bienvenido de nuevo</h2>
+      <p>Accede a tu portal de gestión ciudadana. Tus trámites te esperan.</p>
+      <div class="auth-feature"><div class="dot"></div>Calendario personalizado de obligaciones</div>
+      <div class="auth-feature"><div class="dot"></div>Alertas 30 días antes de cada vencimiento</div>
+      <div class="auth-feature"><div class="dot"></div>Asistente IA disponible 24/7</div>
+      <div class="auth-feature"><div class="dot"></div>Historial completo de trámites</div>
+    </div>
+    <div class="auth-form">
+      <div class="auth-form-inner">
+        <h2>Iniciar sesión</h2>
+        <p>Ingresa tus credenciales para continuar</p>
+        <div class="input-group">
+          <label>Correo electrónico</label>
+          <input class="input-field" type="email" placeholder="ejemplo@correo.com" id="login-email">
+        </div>
+        <div class="input-group">
+          <label>Contraseña</label>
+          <input class="input-field" type="password" placeholder="••••••••" id="login-pass">
+        </div>
+        <div class="forgot-link"><a href="#" onclick="goTo('forgot')">¿Olvidaste tu contraseña?</a></div>
+        <button class="btn-primary w-full" style="padding:1rem;font-size:1rem" onclick="doLogin()">Iniciar sesión →</button>
+        <div class="auth-link">¿No tienes cuenta? <a href="#" onclick="goTo('register')">Regístrate gratis</a></div>
+        <div style="margin-top:1rem;padding:0.75rem;background:var(--gris-claro);border-radius:var(--radio-btn);font-size:0.85rem;color:var(--gris-medio);text-align:center">
+          💡 Demo: usa cualquier correo y contraseña
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- REGISTER -->
+<div id="page-register" class="hidden">
+  <div class="auth-wrap">
+    <div class="auth-side">
+      <div class="logo"><span class="t1">Trámi</span><span class="t2">te</span><span class="t3">Ya</span></div>
+      <h2>Empieza hoy gratis</h2>
+      <p>Únete a más de 5.000 colombianos que ya gestionan sus trámites de forma inteligente.</p>
+      <div class="auth-feature"><div class="dot"></div>Sin tarjeta de crédito requerida</div>
+      <div class="auth-feature"><div class="dot"></div>Configuración en menos de 2 minutos</div>
+      <div class="auth-feature"><div class="dot"></div>Cancela cuando quieras</div>
+      <div style="margin-top:2rem;background:rgba(255,255,255,0.1);border-radius:var(--radio-btn);padding:1rem">
+        <div style="font-size:0.9rem;color:rgba(255,255,255,0.7)">🔒 Seguridad garantizada</div>
+        <div style="font-size:0.82rem;color:rgba(255,255,255,0.5);margin-top:0.25rem">Tus datos protegidos con encriptación bancaria</div>
+      </div>
+    </div>
+    <div class="auth-form">
+      <div class="auth-form-inner">
+        <h2>Crea tu cuenta gratis</h2>
+        <p>Completa el formulario para empezar</p>
+        <div class="input-group">
+          <label>Nombre completo</label>
+          <input class="input-field" type="text" placeholder="Ej. Jonathan Fabián Aldana">
+        </div>
+        <div class="input-group">
+          <label>Correo electrónico</label>
+          <input class="input-field" type="email" placeholder="nombre@ejemplo.com">
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+          <div class="input-group">
+            <label>Contraseña</label>
+            <input class="input-field" type="password" placeholder="••••••••">
+          </div>
+          <div class="input-group">
+            <label>Confirmar contraseña</label>
+            <input class="input-field" type="password" placeholder="••••••••">
+          </div>
+        </div>
+        <div style="height:4px;background:#e0e4ee;border-radius:99px;margin-bottom:1rem;overflow:hidden">
+          <div style="height:100%;width:60%;background:var(--amarillo);border-radius:99px"></div>
+        </div>
+        <button class="btn-primary w-full" style="padding:1rem;font-size:1rem" onclick="showModal('modal-registro')">Crear cuenta →</button>
+        <div class="auth-link">¿Ya tienes cuenta? <a href="#" onclick="goTo('login')">Inicia sesión</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FORGOT PASSWORD -->
+<div id="page-forgot" class="hidden">
+  <div class="auth-wrap" style="background:var(--gris-claro)">
+    <div style="margin:auto;max-width:420px;width:100%;padding:2rem">
+      <div style="text-align:center;margin-bottom:2rem">
+        <div class="logo" style="justify-content:center;display:flex;margin-bottom:1rem"><span class="t1">Trámi</span><span class="t2">te</span><span class="t3">Ya</span></div>
+        <h2 style="font-family:'Fraunces',serif;font-size:1.8rem;font-weight:900">Recuperar contraseña</h2>
+        <p style="color:var(--gris-medio);margin-top:0.5rem">Te ayudamos a volver a tu cuenta de forma segura</p>
+      </div>
+      <div class="card">
+        <div class="input-group">
+          <label>Ingresa tu correo electrónico</label>
+          <input class="input-field" type="email" placeholder="nombre@ejemplo.com">
+        </div>
+        <button class="btn-primary w-full" style="padding:1rem" onclick="showModal('modal-forgot-ok')">Enviar instrucciones</button>
+        <div class="auth-link" style="margin-top:1rem"><a href="#" onclick="goTo('login')">← Volver al inicio de sesión</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ONBOARDING -->
+<div id="page-onboarding" class="hidden">
+  <div class="onboarding-wrap">
+    <div class="onboarding-card">
+      <div class="logo" style="display:flex;margin-bottom:1.5rem"><span class="t1">Trámi</span><span class="t2">te</span><span class="t3">Ya</span></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.5rem">
+        <span style="font-size:0.85rem;font-weight:600;color:var(--gris-medio)" id="step-label">Paso 1 de 5</span>
+        <span style="font-size:0.85rem;font-weight:700;color:var(--azul)" id="step-pct">20%</span>
+      </div>
+      <div class="progress-bar" style="margin-bottom:2rem">
+        <div class="progress-fill" id="onb-progress" style="width:20%"></div>
+      </div>
+
+      <!-- Step 1 -->
+      <div id="onb-step-1">
+        <h2 style="font-family:'Fraunces',serif;font-size:1.5rem;font-weight:900;margin-bottom:0.5rem">¿Tienes un negocio registrado?</h2>
+        <p style="color:var(--gris-medio);margin-bottom:1.5rem;font-size:0.95rem">Esto nos ayuda a identificar qué obligaciones aplican a tu caso</p>
+        <button class="option-btn" onclick="selectOption(this,'onb-step-1')"><div class="radio"></div> Sí, tengo empresa registrada en Cámara de Comercio</button>
+        <button class="option-btn" onclick="selectOption(this,'onb-step-1')"><div class="radio"></div> No, trabajo como persona natural / independiente</button>
+        <button class="option-btn" onclick="selectOption(this,'onb-step-1')"><div class="radio"></div> Estoy en proceso de formalización</button>
+        <div style="display:flex;justify-content:flex-end;margin-top:1.5rem">
+          <button class="btn-primary" onclick="onbNext(2)">Continuar →</button>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div id="onb-step-2" class="hidden">
+        <h2 style="font-family:'Fraunces',serif;font-size:1.5rem;font-weight:900;margin-bottom:0.5rem">¿Cuántas personas trabajan contigo?</h2>
+        <p style="color:var(--gris-medio);margin-bottom:1.5rem;font-size:0.95rem">Incluye empleados directos y contratistas</p>
+        <button class="option-btn" onclick="selectOption(this,'onb-step-2')"><div class="radio"></div> Solo yo (independiente)</button>
+        <button class="option-btn" onclick="selectOption(this,'onb-step-2')"><div class="radio"></div> De 1 a 5 personas</button>
+        <button class="option-btn" onclick="selectOption(this,'onb-step-2')"><div class="radio"></div> Más de 5 personas</button>
+        <div style="display:flex;justify-content:space-between;margin-top:1.5rem">
+          <button class="btn-secondary" onclick="onbNext(1)">← Anterior</button>
+          <button class="btn-primary" onclick="onbNext(3)">Continuar →</button>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div id="onb-step-3" class="hidden">
+        <h2 style="font-family:'Fraunces',serif;font-size:1.5rem;font-weight:900;margin-bottom:0.5rem">¿Eres responsable de IVA?</h2>
+        <p style="color:var(--gris-medio);margin-bottom:1.5rem;font-size:0.95rem">Esto determina tus obligaciones con la DIAN</p>
+        <button class="option-btn" onclick="selectOption(this,'onb-step-3')"><div class="radio"></div> Sí, soy responsable de IVA</button>
+        <button class="option-btn" onclick="selectOption(this,'onb-step-3')"><div class="radio"></div> No, estoy en el régimen simple</button>
+        <button class="option-btn" onclick="selectOption(this,'onb-step-3')"><div class="radio"></div> No sé / necesito ayuda para identificarlo</button>
+        <div style="display:flex;justify-content:space-between;margin-top:1.5rem">
+          <button class="btn-secondary" onclick="onbNext(2)">← Anterior</button>
+          <button class="btn-primary" onclick="onbNext(4)">Continuar →</button>
+        </div>
+      </div>
+
+      <!-- Step 4 -->
+      <div id="onb-step-4" class="hidden">
+        <h2 style="font-family:'Fraunces',serif;font-size:1.5rem;font-weight:900;margin-bottom:0.5rem">¿En qué ciudad operas?</h2>
+        <p style="color:var(--gris-medio);margin-bottom:1.5rem;font-size:0.95rem">Algunas obligaciones varían según la ciudad</p>
+        <div class="input-group">
+          <label>Ciudad principal</label>
+          <select class="input-field">
+            <option value="">Selecciona una ciudad</option>
+            <option>Bogotá D.C.</option>
+            <option>Medellín</option>
+            <option>Cali</option>
+            <option>Barranquilla</option>
+            <option>Cartagena</option>
+            <option>Bucaramanga</option>
+            <option>Manizales</option>
+            <option>Pereira</option>
+            <option>Otra ciudad</option>
+          </select>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:1.5rem">
+          <button class="btn-secondary" onclick="onbNext(3)">← Anterior</button>
+          <button class="btn-primary" onclick="onbNext(5)">Continuar →</button>
+        </div>
+      </div>
+
+      <!-- Step 5 -->
+      <div id="onb-step-5" class="hidden">
+        <h2 style="font-family:'Fraunces',serif;font-size:1.5rem;font-weight:900;margin-bottom:0.5rem">¿A qué se dedica tu negocio?</h2>
+        <p style="color:var(--gris-medio);margin-bottom:1.5rem;font-size:0.95rem">Cuéntanos brevemente tu actividad económica</p>
+        <div class="input-group">
+          <label>Actividad económica</label>
+          <input class="input-field" type="text" placeholder="Ej. Comercio al por menor, Consultoría, Diseño gráfico...">
+        </div>
+        <div style="background:var(--gris-claro);border-radius:var(--radio-btn);padding:1rem;margin-bottom:1rem">
+          <div style="font-size:0.85rem;font-weight:600;margin-bottom:0.5rem">Actividades frecuentes:</div>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+            <span style="background:var(--blanco);border:1px solid #e0e4ee;padding:0.3rem 0.75rem;border-radius:99px;font-size:0.82rem;cursor:pointer">Comercio</span>
+            <span style="background:var(--blanco);border:1px solid #e0e4ee;padding:0.3rem 0.75rem;border-radius:99px;font-size:0.82rem;cursor:pointer">Servicios</span>
+            <span style="background:var(--blanco);border:1px solid #e0e4ee;padding:0.3rem 0.75rem;border-radius:99px;font-size:0.82rem;cursor:pointer">Tecnología</span>
+            <span style="background:var(--blanco);border:1px solid #e0e4ee;padding:0.3rem 0.75rem;border-radius:99px;font-size:0.82rem;cursor:pointer">Educación</span>
+            <span style="background:var(--blanco);border:1px solid #e0e4ee;padding:0.3rem 0.75rem;border-radius:99px;font-size:0.82rem;cursor:pointer">Salud</span>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:1.5rem">
+          <button class="btn-secondary" onclick="onbNext(4)">← Anterior</button>
+          <button class="btn-primary" onclick="showModal('modal-onb-done')">Ver mi calendario →</button>
+        </div>
+      </div>
+
+      <!-- Benefits -->
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.75rem;margin-top:2rem">
+        <div style="text-align:center;padding:0.75rem;background:var(--gris-claro);border-radius:var(--radio-btn)">
+          <div style="font-size:1.3rem">🔒</div>
+          <div style="font-size:0.75rem;color:var(--gris-medio);margin-top:0.25rem">Datos protegidos</div>
+        </div>
+        <div style="text-align:center;padding:0.75rem;background:var(--gris-claro);border-radius:var(--radio-btn)">
+          <div style="font-size:1.3rem">⚡</div>
+          <div style="font-size:0.75rem;color:var(--gris-medio);margin-top:0.25rem">Ahorra 40% tiempo</div>
+        </div>
+        <div style="text-align:center;padding:0.75rem;background:var(--gris-claro);border-radius:var(--radio-btn)">
+          <div style="font-size:1.3rem">🔔</div>
+          <div style="font-size:0.75rem;color:var(--gris-medio);margin-top:0.25rem">Alertas automáticas</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="page-dashboard" class="hidden">
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="logo"><span class="t1">Trámi</span><span class="t2">te</span><span class="t3">Ya</span></div>
+      <button class="new-tramite-btn" onclick="showModal('modal-nuevo-tramite')">+ Nuevo Trámite</button>
+      <nav class="sidebar-nav">
+        <div class="sidebar-item active" onclick="activeSidebar(this);goTo('dashboard')">📊 Dashboard</div>
+        <div class="sidebar-item" onclick="activeSidebar(this);goTo('dashboard')">📅 Calendario</div>
+        <div class="sidebar-item" onclick="activeSidebar(this);goTo('alert-detail')">📋 Trámites</div>
+        <div class="sidebar-item" onclick="activeSidebar(this);goTo('documents')">📁 Documentos</div>
+        <div class="sidebar-item" onclick="activeSidebar(this);showModal('modal-asistente')">🤖 Asistente IA</div>
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-item" onclick="activeSidebar(this);goTo('profile')">👤 Perfil</div>
+        <div class="sidebar-item" onclick="goTo('dashboard')">⚙️ Ajustes</div>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-item danger" onclick="showModal('modal-logout')">🚪 Cerrar Sesión</div>
+      </div>
+    </aside>
+    <main class="main-content">
+      <div class="topbar">
+        <div class="topbar-badges">
+          <span class="badge badge-rojo">● 3 obligaciones urgentes</span>
+          <span class="badge badge-amarillo">● 2 próximas</span>
+          <span class="badge badge-verde">● 2 al día</span>
+        </div>
+        <div class="topbar-right">
+          <div class="search-bar">
+            <span>🔍</span>
+            <input type="text" placeholder="Buscar trámites..." id="search-input" oninput="filterObligs()">
+          </div>
+          <button class="notif-btn" onclick="toggleNotif()">🔔<span class="notif-dot"></span></button>
+          <div class="notif-dropdown hidden" id="notif-panel">
+            <div style="padding:0.75rem 1rem;font-weight:700;border-bottom:1px solid #eee;font-size:0.9rem">Notificaciones</div>
+            <div class="notif-item" onclick="goTo('alert-detail');document.getElementById('notif-panel').classList.add('hidden')">
+              <h4>⚠️ Cámara de Comercio vence en 8 días</h4>
+              <p>Haz clic para ver el detalle y los documentos necesarios</p>
+            </div>
+            <div class="notif-item" onclick="goTo('alert-detail');document.getElementById('notif-panel').classList.add('hidden')">
+              <h4>📅 Declaración de Renta vence en 45 días</h4>
+              <p>Aún tienes tiempo. Prepara tus documentos ahora.</p>
+            </div>
+            <div class="notif-item" onclick="showModal('modal-info','✅','Sin más notificaciones','Estás al día con el resto de tus obligaciones.')">
+              <h4>✅ Sistema actualizado</h4>
+              <p>Tu calendario fue verificado hace 2 horas</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h1 style="font-family:'Fraunces',serif;font-size:2rem;font-weight:900;margin-bottom:0.25rem">Panel de Control</h1>
+      <p style="color:var(--gris-medio);margin-bottom:1.5rem">Hola Jonathan, aquí están tus obligaciones para 2026</p>
+
+      <div class="filter-tabs">
+        <button class="filter-tab active" onclick="filterTab(this,'todas')">Todas</button>
+        <button class="filter-tab" onclick="filterTab(this,'urgente')">Urgentes</button>
+        <button class="filter-tab" onclick="filterTab(this,'proxima')">Próximas</button>
+        <button class="filter-tab" onclick="filterTab(this,'atiempo')">Al día</button>
+      </div>
+
+      <div id="obligs-list">
+        <div class="obl-card urgente" data-tipo="urgente" onclick="goTo('alert-detail')">
+          <div class="obl-card-header">
+            <div>
+              <div class="obl-title">Renovación Cámara de Comercio</div>
+              <div class="obl-meta">📅 31 de marzo de 2026</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.75rem">
+              <span class="badge badge-rojo">URGENTE</span>
+              <span class="obl-arrow">›</span>
+            </div>
+          </div>
+          <div class="progress-bar" style="margin-top:0.75rem">
+            <div class="progress-fill" style="width:25%;background:var(--rojo)"></div>
+          </div>
+          <div style="font-size:0.82rem;color:var(--gris-medio);margin-top:0.4rem">1 de 4 documentos listos</div>
+        </div>
+
+        <div class="obl-card urgente" data-tipo="urgente" onclick="showModal('modal-info','💰','Declaración de IVA Bimestral','Presenta tu declaración de IVA ante la DIAN. Período: Enero-Febrero 2026. Recuerda tener tus libros de contabilidad al día.')">
+          <div class="obl-card-header">
+            <div>
+              <div class="obl-title">Declaración de IVA Bimestral</div>
+              <div class="obl-meta">📅 12 de marzo de 2026</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.75rem">
+              <span class="badge badge-rojo">URGENTE</span>
+              <span class="obl-arrow">›</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="obl-card urgente" data-tipo="urgente" onclick="showModal('modal-info','🚗','Pago Impuesto Vehicular','El impuesto vehicular de tu vehículo vence próximamente. Paga en línea en secretariahacienda.gov.co')">
+          <div class="obl-card-header">
+            <div>
+              <div class="obl-title">Pago Impuesto Vehicular</div>
+              <div class="obl-meta">📅 28 de febrero de 2026</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.75rem">
+              <span class="badge badge-rojo">URGENTE</span>
+              <span class="obl-arrow">›</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="obl-card proxima" data-tipo="proxima" onclick="showModal('modal-info','📊','Declaración de Renta','Presenta tu declaración de renta ante la DIAN. Año gravable 2025. Plazo hasta el 15 de mayo de 2026 según tu NIT.')">
+          <div class="obl-card-header">
+            <div>
+              <div class="obl-title">Declaración de Renta</div>
+              <div class="obl-meta">📅 15 de mayo de 2026</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.75rem">
+              <span class="badge badge-amarillo">PRÓXIMA</span>
+              <span class="obl-arrow">›</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="obl-card proxima" data-tipo="proxima" onclick="showModal('modal-info','👥','Aportes a Seguridad Social','Realiza los aportes mensuales a salud y pensión como trabajador independiente ante la UGPP.')">
+          <div class="obl-card-header">
+            <div>
+              <div class="obl-title">Aportes Seguridad Social</div>
+              <div class="obl-meta">📅 Mensual — próximo: 5 de marzo</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.75rem">
+              <span class="badge badge-amarillo">PRÓXIMA</span>
+              <span class="obl-arrow">›</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="obl-card atiempo" data-tipo="atiempo" onclick="showModal('modal-info','✅','Actualización RUT','Tu RUT está al día. Recuerda actualizarlo si cambias de actividad económica, dirección o régimen tributario.')">
+          <div class="obl-card-header">
+            <div>
+              <div class="obl-title">Actualización RUT</div>
+              <div class="obl-meta">📅 Cuando haya cambios</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.75rem">
+              <span class="badge badge-verde">AL DÍA</span>
+              <span class="obl-arrow">›</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="obl-card atiempo" data-tipo="atiempo" onclick="showModal('modal-info','📄','Declaración de Retención en la Fuente','Obligación mensual si eres agente retenedor. Próximo período: marzo 2026.')">
+          <div class="obl-card-header">
+            <div>
+              <div class="obl-title">Retención en la Fuente</div>
+              <div class="obl-meta">📅 Mensual — vence: 15 de abril</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.75rem">
+              <span class="badge badge-verde">AL DÍA</span>
+              <span class="obl-arrow">›</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-top:1.5rem">
+        <div class="card">
+          <h3 style="font-weight:700;margin-bottom:1rem">📈 Actividad reciente</h3>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:0.75rem 0;border-bottom:1px solid #f0f0f0">
+            <div>
+              <div style="font-weight:600;font-size:0.9rem">✅ Pago seguridad social procesado</div>
+              <div style="font-size:0.8rem;color:var(--gris-medio)">Ayer · Ref. #29384</div>
+            </div>
+            <button onclick="showModal('modal-info','📥','Comprobante descargado','El comprobante de pago #29384 ha sido descargado a tu carpeta.')" style="background:var(--gris-claro);border:none;padding:0.4rem 0.75rem;border-radius:99px;font-size:0.8rem;cursor:pointer">Descargar</button>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:0.75rem 0;border-bottom:1px solid #f0f0f0">
+            <div>
+              <div style="font-weight:600;font-size:0.9rem">📄 RUT actualizado automáticamente</div>
+              <div style="font-size:0.8rem;color:var(--gris-medio)">20 de abril · Automático</div>
+            </div>
+            <button onclick="showModal('modal-info','👁️','Documento RUT','Tu RUT actualizado está disponible en la sección de documentos.')" style="background:var(--gris-claro);border:none;padding:0.4rem 0.75rem;border-radius:99px;font-size:0.8rem;cursor:pointer">Ver</button>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:0.75rem 0">
+            <div>
+              <div style="font-weight:600;font-size:0.9rem">🔔 Alerta enviada — CCB vence pronto</div>
+              <div style="font-size:0.8rem;color:var(--gris-medio)">Hace 2 horas · Automático</div>
+            </div>
+          </div>
+          <button onclick="showModal('modal-actividad')" style="width:100%;margin-top:0.75rem;background:var(--gris-claro);border:none;padding:0.6rem;border-radius:var(--radio-btn);font-size:0.88rem;cursor:pointer;font-weight:600;color:var(--azul)">Ver todo el historial</button>
+        </div>
+        <div class="card">
+          <h3 style="font-weight:700;margin-bottom:1rem">🤖 Asistente IA</h3>
+          <div style="background:var(--gris-claro);border-radius:var(--radio-btn);padding:1rem;margin-bottom:1rem">
+            <div style="font-size:0.88rem;color:var(--azul);line-height:1.5">
+              "Hola Jonathan, he detectado que puedes pagar tu impuesto vehicular con descuento si lo haces antes del 28 de febrero. ¿Quieres que te explique cómo?"
+            </div>
+          </div>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1rem">
+            <button onclick="showModal('modal-asistente')" style="background:var(--azul-claro);color:var(--azul);border:none;padding:0.4rem 0.75rem;border-radius:99px;font-size:0.82rem;cursor:pointer;font-weight:600">Sí, explícame</button>
+            <button onclick="showModal('modal-asistente')" style="background:var(--gris-claro);color:var(--gris-medio);border:none;padding:0.4rem 0.75rem;border-radius:99px;font-size:0.82rem;cursor:pointer">Más tarde</button>
+          </div>
+          <button class="btn-primary w-full" onclick="showModal('modal-asistente')">Abrir asistente completo</button>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ALERT DETAIL -->
+<div id="page-alert-detail" class="hidden">
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="logo"><span class="t1">Trámi</span><span class="t2">te</span><span class="t3">Ya</span></div>
+      <button class="new-tramite-btn" onclick="showModal('modal-nuevo-tramite')">+ Nuevo Trámite</button>
+      <nav class="sidebar-nav">
+        <div class="sidebar-item" onclick="goTo('dashboard')">📊 Dashboard</div>
+        <div class="sidebar-item" onclick="goTo('dashboard')">📅 Calendario</div>
+        <div class="sidebar-item active">📋 Trámites</div>
+        <div class="sidebar-item" onclick="goTo('documents')">📁 Documentos</div>
+        <div class="sidebar-item" onclick="showModal('modal-asistente')">🤖 Asistente IA</div>
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-item" onclick="goTo('profile')">👤 Perfil</div>
+        <div class="sidebar-item" onclick="goTo('dashboard')">⚙️ Ajustes</div>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-item danger" onclick="showModal('modal-logout')">🚪 Cerrar Sesión</div>
+      </div>
+    </aside>
+    <main class="main-content">
+      <button onclick="goTo('dashboard')" style="background:none;border:none;color:var(--azul);font-weight:600;cursor:pointer;margin-bottom:1rem;font-size:0.95rem">← Volver a mis obligaciones</button>
+
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem">
+        <div>
+          <h1 style="font-family:'Fraunces',serif;font-size:2rem;font-weight:900;margin-bottom:0.5rem">Renovación Cámara de Comercio</h1>
+          <p style="color:var(--gris-medio)">Matrícula mercantil · Anual · Obligatorio para todas las empresas registradas</p>
+        </div>
+        <span class="badge badge-rojo" style="font-size:0.9rem;padding:0.5rem 1rem">⚠️ URGENTE</span>
+      </div>
+
+      <div class="countdown-banner">
+        <span style="font-size:1.5rem">⏰</span>
+        <div>
+          <div class="countdown-num" id="countdown-num">8 DÍAS RESTANTES</div>
+          <div style="font-size:0.85rem;color:var(--gris-medio)">Fecha límite: 31 de marzo de 2026</div>
+        </div>
+        <button onclick="showModal('modal-recordatorio')" style="margin-left:auto;background:none;border:2px solid var(--rojo);color:var(--rojo);padding:0.5rem 1rem;border-radius:var(--radio-btn);font-weight:600;cursor:pointer;font-size:0.88rem">🔔 Agregar recordatorio</button>
+      </div>
+
+      <div style="background:#fef9e7;border:1.5px solid var(--amarillo);border-radius:var(--radio-btn);padding:1rem;margin-bottom:1.5rem">
+        <div style="font-weight:700;margin-bottom:0.5rem">ℹ️ Información importante</div>
+        <div style="font-size:0.9rem;color:var(--gris-medio);line-height:1.5">La renovación de la matrícula mercantil es obligatoria cada año. Si no la realizas antes del 31 de marzo, podrás enfrentar sanciones de la Superintendencia de Sociedades y perder los beneficios de la formalización.</div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 320px;gap:1.5rem">
+        <div>
+          <h3 style="font-weight:700;margin-bottom:1rem;font-size:1.1rem">📋 Lista de verificación de documentos</h3>
+          <div class="check-item" id="chk-0" onclick="toggleCheck(0)">
+            <div class="check-box" id="chk-box-0"></div>
+            <div class="check-text">
+              <h4>Formulario de renovación RUES</h4>
+              <p>Disponible en rues.com.co · Sección "Renovación de matrícula"</p>
+            </div>
+          </div>
+          <div class="check-item" id="chk-1" onclick="toggleCheck(1)">
+            <div class="check-box" id="chk-box-1"></div>
+            <div class="check-text">
+              <h4>Cédula del representante legal</h4>
+              <p>Copia legible por ambos lados</p>
+            </div>
+          </div>
+          <div class="check-item" id="chk-2" onclick="toggleCheck(2)">
+            <div class="check-box" id="chk-box-2"></div>
+            <div class="check-text">
+              <h4>Estados financieros del último año</h4>
+              <p>Balance general y estado de resultados 2025</p>
+            </div>
+          </div>
+          <div class="check-item" id="chk-3" onclick="toggleCheck(3)">
+            <div class="check-box" id="chk-box-3"></div>
+            <div class="check-text">
+              <h4>Comprobante de pago de derechos</h4>
+              <p>El valor varía según el patrimonio líquido de tu empresa</p>
+            </div>
+          </div>
+
+          <div id="all-checked-banner" class="hidden" style="background:#eafaf1;border:2px solid var(--verde);border-radius:var(--radio-btn);padding:1rem;margin-top:0.5rem;display:flex;align-items:center;gap:0.75rem">
+            <span style="font-size:1.5rem">✅</span>
+            <div>
+              <div style="font-weight:700;color:var(--verde)">¡Documentos listos!</div>
+              <div style="font-size:0.88rem;color:var(--gris-medio)">Ya puedes iniciar el trámite en línea.</div>
+            </div>
+          </div>
+
+          <div style="margin-top:1.5rem">
+            <h3 style="font-weight:700;margin-bottom:0.75rem;font-size:1.1rem">🌐 ¿Dónde lo hago?</h3>
+            <div style="background:var(--gris-claro);border-radius:var(--radio-btn);padding:1rem;display:flex;align-items:center;justify-content:space-between">
+              <div>
+                <div style="font-weight:600">Portal RUES — Registro Único Empresarial</div>
+                <div style="font-size:0.85rem;color:var(--gris-medio)">rues.com.co · Disponible 24/7</div>
+              </div>
+              <button onclick="showModal('modal-info','🌐','Abriendo portal oficial','En el prototipo no hay navegación externa. En la versión real, esto abrirá rues.com.co en una nueva pestaña.')" style="background:var(--azul);color:white;border:none;padding:0.5rem 1rem;border-radius:var(--radio-btn);font-size:0.88rem;cursor:pointer;font-weight:600">Ir al portal ↗</button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card" style="position:sticky;top:1rem">
+            <h3 style="font-weight:700;margin-bottom:1rem">Progreso del trámite</h3>
+            <div style="font-size:0.85rem;color:var(--gris-medio);margin-bottom:0.5rem" id="progress-label">1 de 4 documentos listos</div>
+            <div class="progress-bar" style="margin-bottom:1.5rem">
+              <div class="progress-fill" id="detail-progress" style="width:25%"></div>
+            </div>
+            <button class="btn-primary w-full" style="margin-bottom:0.75rem" onclick="goTo('guide')">🚀 Iniciar Trámite Ahora</button>
+            <button onclick="showModal('modal-recordatorio')" style="width:100%;background:var(--gris-claro);border:none;padding:0.75rem;border-radius:var(--radio-btn);font-weight:600;cursor:pointer;color:var(--azul)">🔔 Agregar recordatorio</button>
+            <div style="margin-top:1rem;padding:0.75rem;background:#fef9e7;border-radius:var(--radio-btn)">
+              <div style="font-size:0.82rem;font-weight:700;color:#9A7D0A;margin-bottom:0.25rem">💡 Consejo Pro</div>
+              <div style="font-size:0.8rem;color:var(--gris-medio);line-height:1.4">Si renuevas antes del 15 de marzo, obtienes acceso preferencial a las ferias empresariales del segundo semestre.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- GUIDE -->
+<div id="page-guide" class="hidden">
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="logo"><span class="t1">Trámi</span><span class="t2">te</span><span class="t3">Ya</span></div>
+      <button class="new-tramite-btn" onclick="showModal('modal-nuevo-tramite')">+ Nuevo Trámite</button>
+      <nav class="sidebar-nav">
+        <div class="sidebar-item" onclick="goTo('dashboard')">📊 Dashboard</div>
+        <div class="sidebar-item" onclick="goTo('dashboard')">📅 Calendario</div>
+        <div class="sidebar-item active">📋 Trámites</div>
+        <div class="sidebar-item" onclick="goTo('documents')">📁 Documentos</div>
+        <div class="sidebar-item" onclick="showModal('modal-asistente')">🤖 Asistente IA</div>
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-item" onclick="goTo('profile')">👤 Perfil</div>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-item danger" onclick="showModal('modal-logout')">🚪 Cerrar Sesión</div>
+      </div>
+    </aside>
+    <main class="main-content">
+      <button onclick="goTo('alert-detail')" style="background:none;border:none;color:var(--azul);font-weight:600;cursor:pointer;margin-bottom:1rem">← Volver al detalle</button>
+      <h1 style="font-family:'Fraunces',serif;font-size:1.8rem;font-weight:900;margin-bottom:0.5rem">Cómo renovar tu Cámara de Comercio</h1>
+      <p style="color:var(--gris-medio);margin-bottom:1.5rem">Sigue estos pasos en orden. Puedes pausar y continuar cuando quieras.</p>
+
+      <div style="display:grid;grid-template-columns:1fr 340px;gap:1.5rem">
+        <div>
+          <div class="step-item done" id="step-g-1" onclick="markStep(1)">
+            <div class="step-num" id="stepnum-1">✓</div>
+            <div class="step-text">
+              <h4>Paso 1 — Ingresa al portal RUES</h4>
+              <p>Ve a rues.com.co e inicia sesión con tu usuario y contraseña de la Cámara de Comercio</p>
+            </div>
+          </div>
+          <div class="step-item current" id="step-g-2" onclick="markStep(2)">
+            <div class="step-num" id="stepnum-2">2</div>
+            <div class="step-text">
+              <h4>Paso 2 — Selecciona "Renovación de matrícula"</h4>
+              <p>En el menú principal busca la opción de renovación y selecciona tu empresa</p>
+            </div>
+          </div>
+          <div class="step-item" id="step-g-3" onclick="markStep(3)">
+            <div class="step-num" id="stepnum-3">3</div>
+            <div class="step-text">
+              <h4>Paso 3 — Verifica y actualiza tus datos</h4>
+              <p>Revisa que la dirección, teléfono, actividad económica y datos financieros estén correctos</p>
+            </div>
+          </div>
+          <div class="step-item" id="step-g-4" onclick="markStep(4)">
+            <div class="step-num" id="stepnum-4">4</div>
+            <div class="step-text">
+              <h4>Paso 4 — Realiza el pago en línea</h4>
+              <p>Paga los derechos de matrícula con tarjeta, PSE o efectivo en corresponsal bancario. Descarga el certificado.</p>
+            </div>
+          </div>
+
+          <div id="guide-progress-wrap" style="margin-top:1.5rem">
+            <div style="display:flex;justify-content:space-between;font-size:0.85rem;font-weight:600;margin-bottom:0.5rem">
+              <span>Progreso</span>
+              <span id="guide-pct">25%</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" id="guide-progress" style="width:25%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card" style="height:480px;display:flex;flex-direction:column;padding:0;overflow:hidden">
+            <div style="padding:1rem;border-bottom:1px solid #eee;display:flex;align-items:center;gap:0.75rem;background:var(--azul);color:white;border-radius:var(--radio) var(--radio) 0 0">
+              <span style="font-size:1.3rem">🤖</span>
+              <div>
+                <div style="font-weight:700;font-size:0.95rem">Asistente TrámiteYa</div>
+                <div style="font-size:0.78rem;opacity:0.8">● En línea ahora</div>
+              </div>
+            </div>
+            <div class="chat-messages" id="chat-msgs">
+              <div class="msg-bot">¡Hola Jonathan! Estoy aquí para ayudarte con la renovación de tu Cámara de Comercio. ¿Tienes alguna duda sobre algún paso? 💪</div>
+              <div class="msg-bot">Recuerda que estás en el <strong>Paso 2</strong>. ¿Ya tienes acceso a tu portal RUES?</div>
+            </div>
+            <div class="chat-input-row">
+              <input class="chat-input" id="chat-in" type="text" placeholder="Escribe tu pregunta..." onkeydown="if(event.key==='Enter')sendChat()">
+              <button class="chat-send" onclick="sendChat()">Enviar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- SUMMARY -->
+<div id="page-summary" class="hidden">
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="logo"><span class="t1">Trámi</span><span class="t2">te</span><span class="t3">Ya</span></div>
+      <nav class="sidebar-nav">
+        <div class="sidebar-item" onclick="goTo('dashboard')">📊 Dashboard</div>
+        <div class="sidebar-item" onclick="goTo('dashboard')">📅 Calendario</div>
+        <div class="sidebar-item active">📋 Trámites</div>
+        <div class="sidebar-item" onclick="goTo('documents')">📁 Documentos</div>
+        <div class="sidebar-item" onclick="showModal('modal-asistente')">🤖 Asistente IA</div>
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-item" onclick="goTo('profile')">👤 Perfil</div>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-item danger" onclick="showModal('modal-logout')">🚪 Cerrar Sesión</div>
+      </div>
+    </aside>
+    <main class="main-content" style="display:flex;align-items:center;justify-content:center">
+      <div style="max-width:560px;width:100%;text-align:center">
+        <div style="font-size:4rem;margin-bottom:1rem">🏆</div>
+        <h1 style="font-family:'Fraunces',serif;font-size:2.5rem;font-weight:900;margin-bottom:0.5rem">¡Lo lograste, Jonathan!</h1>
+        <p style="color:var(--gris-medio);margin-bottom:2rem">Completaste tu renovación de Cámara de Comercio. Aquí está tu resumen de impacto.</p>
+
+        <div style="background:var(--blanco);border-radius:var(--radio);box-shadow:var(--sombra);padding:1.5rem;margin-bottom:1.5rem">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem">
+            <span style="font-weight:700">Perfil de cumplimiento</span>
+            <span style="font-family:'Fraunces',serif;font-size:1.4rem;font-weight:900;color:var(--azul)">85%</span>
+          </div>
+          <div class="progress-bar" style="height:10px;margin-bottom:0">
+            <div class="progress-fill" id="summary-progress" style="width:0%;transition:width 1s ease"></div>
+          </div>
+        </div>
+
+        <div class="achievement-grid">
+          <div class="ach-card">
+            <div class="ach-icon">✅</div>
+            <div class="ach-value">1</div>
+            <div class="ach-label">Trámite completado hoy</div>
+          </div>
+          <div class="ach-card">
+            <div class="ach-icon">⏱️</div>
+            <div class="ach-value">45min</div>
+            <div class="ach-label">Tiempo ahorrado</div>
+          </div>
+          <div class="ach-card">
+            <div class="ach-icon">💰</div>
+            <div class="ach-value" style="font-size:1.3rem">$471k</div>
+            <div class="ach-label">En multas evitadas</div>
+          </div>
+          <div class="ach-card" style="background:var(--azul);color:white">
+            <div class="ach-icon">🏅</div>
+            <div class="ach-value" style="color:var(--amarillo)">Élite</div>
+            <div class="ach-label" style="color:rgba(255,255,255,0.7)">Nivel de cumplimiento</div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:1rem;margin-top:1.5rem;flex-wrap:wrap;justify-content:center">
+          <button class="btn-primary" style="font-size:1rem;padding:1rem 2rem" onclick="showModal('modal-compartir')">📤 Compartir logro</button>
+          <button class="btn-secondary" style="font-size:1rem;padding:1rem 2rem" onclick="goTo('dashboard')">Volver al dashboard</button>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- DOCUMENTS -->
+<div id="page-documents" class="hidden">
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="logo"><span class="t1">Trámi</span><span class="t2">te</span><span class="t3">Ya</span></div>
+      <button class="new-tramite-btn" onclick="showModal('modal-nuevo-tramite')">+ Nuevo Trámite</button>
+      <nav class="sidebar-nav">
+        <div class="sidebar-item" onclick="goTo('dashboard')">📊 Dashboard</div>
+        <div class="sidebar-item" onclick="goTo('dashboard')">📅 Calendario</div>
+        <div class="sidebar-item" onclick="goTo('alert-detail')">📋 Trámites</div>
+        <div class="sidebar-item active">📁 Documentos</div>
+        <div class="sidebar-item" onclick="showModal('modal-asistente')">🤖 Asistente IA</div>
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-item" onclick="goTo('profile')">👤 Perfil</div>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-item danger" onclick="showModal('modal-logout')">🚪 Cerrar Sesión</div>
+      </div>
+    </aside>
+    <main class="main-content">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem">
+        <div>
+          <h1 style="font-family:'Fraunces',serif;font-size:2rem;font-weight:900">Mis documentos</h1>
+          <p style="color:var(--gris-medio)">Administra y descarga tus documentos oficiales centralizados</p>
+        </div>
+        <button class="btn-primary" onclick="showModal('modal-subir')">📤 Subir documento</button>
+      </div>
+
+      <div style="margin-bottom:1rem">
+        <div class="search-bar">
+          <span>🔍</span>
+          <input type="text" placeholder="Buscar documentos..." style="background:none;border:none;font-size:0.95rem;flex:1">
+        </div>
+      </div>
+
+      <div class="doc-card">
+        <div class="doc-info">
+          <div class="doc-icon">📄</div>
+          <div>
+            <div class="doc-name">Certificado de renovación CCB 2026</div>
+            <div class="doc-meta">PDF · Cámara de Comercio · Actualizado: 15 feb 2026</div>
+          </div>
+        </div>
+        <button class="btn-primary" style="padding:0.5rem 1rem;font-size:0.88rem" onclick="showModal('modal-descarga','Certificado renovación CCB 2026')">⬇ Descargar</button>
+      </div>
+      <div class="doc-card">
+        <div class="doc-info">
+          <div class="doc-icon">📋</div>
+          <div>
+            <div class="doc-name">RUT actualizado — Persona Natural</div>
+            <div class="doc-meta">PDF · DIAN · Actualizado: 20 ene 2026</div>
+          </div>
+        </div>
+        <button class="btn-primary" style="padding:0.5rem 1rem;font-size:0.88rem" onclick="showModal('modal-descarga','RUT actualizado')">⬇ Descargar</button>
+      </div>
+      <div class="doc-card">
+        <div class="doc-info">
+          <div class="doc-icon">💰</div>
+          <div>
+            <div class="doc-name">Declaración de Renta 2024</div>
+            <div class="doc-meta">PDF · DIAN · Radicado: 12 may 2025</div>
+          </div>
+        </div>
+        <button class="btn-primary" style="padding:0.5rem 1rem;font-size:0.88rem" onclick="showModal('modal-descarga','Declaración de Renta 2024')">⬇ Descargar</button>
+      </div>
+      <div class="doc-card">
+        <div class="doc-info">
+          <div class="doc-icon">👥</div>
+          <div>
+            <div class="doc-name">Comprobante Seguridad Social — Feb 2026</div>
+            <div class="doc-meta">PDF · UGPP · Generado: 5 feb 2026</div>
+          </div>
+        </div>
+        <button class="btn-primary" style="padding:0.5rem 1rem;font-size:0.88rem" onclick="showModal('modal-descarga','Comprobante Seguridad Social')">⬇ Descargar</button>
+      </div>
+      <div class="doc-card">
+        <div class="doc-info">
+          <div class="doc-icon">🏢</div>
+          <div>
+            <div class="doc-name">Certificado de Existencia y Representación Legal</div>
+            <div class="doc-meta">PDF · Cámara de Comercio · Vigente</div>
+          </div>
+        </div>
+        <button class="btn-primary" style="padding:0.5rem 1rem;font-size:0.88rem" onclick="showModal('modal-descarga','Certificado de Existencia')">⬇ Descargar</button>
+      </div>
+
+      <div style="background:var(--azul);border-radius:var(--radio);padding:1.5rem;color:white;margin-top:1.5rem;display:flex;align-items:center;justify-content:space-between">
+        <div>
+          <div style="font-weight:700;margin-bottom:0.25rem">¿Necesitas un documento que no está aquí?</div>
+          <div style="font-size:0.9rem;opacity:0.8">Nuestro asistente puede ayudarte a conseguirlo o generarlo automáticamente</div>
+        </div>
+        <button onclick="showModal('modal-asistente')" style="background:var(--amarillo);color:var(--azul);border:none;padding:0.75rem 1.5rem;border-radius:var(--radio-btn);font-weight:700;cursor:pointer;white-space:nowrap;margin-left:1rem">Pedir al asistente</button>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- PROFILE -->
+<div id="page-profile" class="hidden">
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="logo"><span class="t1">Trámi</span><span class="t2">te</span><span class="t3">Ya</span></div>
+      <button class="new-tramite-btn" onclick="showModal('modal-nuevo-tramite')">+ Nuevo Trámite</button>
+      <nav class="sidebar-nav">
+        <div class="sidebar-item" onclick="goTo('dashboard')">📊 Dashboard</div>
+        <div class="sidebar-item" onclick="goTo('dashboard')">📅 Calendario</div>
+        <div class="sidebar-item" onclick="goTo('alert-detail')">📋 Trámites</div>
+        <div class="sidebar-item" onclick="goTo('documents')">📁 Documentos</div>
+        <div class="sidebar-item" onclick="showModal('modal-asistente')">🤖 Asistente IA</div>
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-item active">👤 Perfil</div>
+        <div class="sidebar-item" onclick="goTo('dashboard')">⚙️ Ajustes</div>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-item danger" onclick="showModal('modal-logout')">🚪 Cerrar Sesión</div>
+      </div>
+    </aside>
+    <main class="main-content">
+      <h1 style="font-family:'Fraunces',serif;font-size:2rem;font-weight:900;margin-bottom:0.25rem">Mi perfil</h1>
+      <p style="color:var(--gris-medio);margin-bottom:1.5rem">Gestiona tu identidad ciudadana y preferencias de cuenta</p>
+
+      <div class="profile-section">
+        <div style="display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap">
+          <div style="width:72px;height:72px;border-radius:50%;background:var(--azul-claro);display:flex;align-items:center;justify-content:center;font-size:1.8rem;position:relative">
+            👤
+            <button onclick="showModal('modal-info','📷','Cambiar foto','En la versión real puedes subir tu foto de perfil desde aquí.')" style="position:absolute;bottom:0;right:0;width:24px;height:24px;background:var(--azul);color:white;border:none;border-radius:50%;cursor:pointer;font-size:0.7rem">✏️</button>
+          </div>
+          <div style="flex:1">
+            <div style="font-family:'Fraunces',serif;font-size:1.3rem;font-weight:900">Jonathan Fabián Aldana Torres</div>
+            <div style="color:var(--gris-medio);font-size:0.9rem">jf.aldana@example.co</div>
+            <span class="badge badge-azul" style="margin-top:0.35rem">Plan Personal</span>
+          </div>
+          <div style="display:flex;gap:0.75rem;flex-wrap:wrap">
+            <button onclick="showModal('modal-planes')" style="background:var(--gris-claro);border:2px solid #e0e4ee;padding:0.6rem 1.25rem;border-radius:var(--radio-btn);font-weight:600;cursor:pointer;color:var(--azul)">Cambiar plan</button>
+            <button class="btn-primary" onclick="showModal('modal-guardado')">Guardar cambios</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem">
+        <div>
+          <div class="profile-section">
+            <h3>👤 Información Personal</h3>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem">
+              <div class="input-group" style="margin:0">
+                <label>Nombre completo</label>
+                <input class="input-field" value="Jonathan Aldana Torres">
+              </div>
+              <div class="input-group" style="margin:0">
+                <label>Cédula de Ciudadanía</label>
+                <input class="input-field" value="x.xxx.xxx.xxx">
+              </div>
+              <div class="input-group" style="margin:0">
+                <label>Correo electrónico</label>
+                <input class="input-field" value="jf.aldana@example.co">
+              </div>
+              <div class="input-group" style="margin:0">
+                <label>Teléfono de contacto</label>
+                <input class="input-field" value="+57 000 000 0000">
+              </div>
+            </div>
+          </div>
+
+          <div class="profile-section">
+            <h3>🔒 Seguridad</h3>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:0.75rem 0;border-bottom:1px solid #f0f0f0">
+              <div>
+                <div style="font-weight:600">Contraseña</div>
+                <div style="font-size:0.82rem;color:var(--gris-medio)">Último cambio hace 3 meses</div>
+              </div>
+              <button onclick="showModal('modal-pass')" style="background:none;border:none;color:var(--azul);font-weight:600;cursor:pointer">Actualizar</button>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:0.75rem 0">
+              <div>
+                <div style="font-weight:600">Autenticación en dos pasos</div>
+                <div style="font-size:0.82rem;color:var(--gris-medio)">Protege tu cuenta con SMS</div>
+              </div>
+              <div class="toggle on" id="toggle-2fa" onclick="toggleSwitch('toggle-2fa')"></div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="profile-section">
+            <h3>🔔 Mis obligaciones activas</h3>
+            <p style="font-size:0.85rem;color:var(--gris-medio);margin-bottom:1rem">Activa o desactiva las alertas inteligentes según tus necesidades</p>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:0.75rem 0;border-bottom:1px solid #f0f0f0">
+              <div>
+                <div style="font-weight:600;font-size:0.9rem">Impuesto Vehicular</div>
+                <div style="font-size:0.8rem;color:var(--gris-medio)">Alertas de pronto pago · Bogotá</div>
+              </div>
+              <div class="toggle on" id="tog-1" onclick="toggleSwitch('tog-1')"></div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:0.75rem 0;border-bottom:1px solid #f0f0f0">
+              <div>
+                <div style="font-weight:600;font-size:0.9rem">Renovación de Matrícula</div>
+                <div style="font-size:0.8rem;color:var(--gris-medio)">Recordatorio 30 días antes</div>
+              </div>
+              <div class="toggle on" id="tog-2" onclick="toggleSwitch('tog-2')"></div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:0.75rem 0">
+              <div>
+                <div style="font-weight:600;font-size:0.9rem">Declaración de Renta</div>
+                <div style="font-size:0.8rem;color:var(--gris-medio)">Topes y alertas calendario DIAN</div>
+              </div>
+              <div class="toggle" id="tog-3" onclick="toggleSwitch('tog-3')"></div>
+            </div>
+          </div>
+
+          <div class="danger-zone">
+            <h3 style="margin-bottom:0.75rem">⚠️ Zona de Peligro</h3>
+            <p style="font-size:0.88rem;color:var(--gris-medio);margin-bottom:1rem;line-height:1.5">Al eliminar tu cuenta se borrarán todos tus documentos cargados y el historial de trámites. Esta acción no se puede deshacer.</p>
+            <button class="btn-danger" onclick="showModal('modal-delete')">Eliminar mi cuenta</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- MODALES -->
+<!-- ═══════════════════════════════════════════════════════ -->
+
+<!-- Modal genérico de info -->
+<div id="modal-info" class="modal-overlay hidden">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('modal-info')">✕</button>
+    <div class="modal-icon" id="modal-info-icon">ℹ️</div>
+    <div class="modal-title" id="modal-info-title">Información</div>
+    <div class="modal-desc" id="modal-info-desc">Mensaje aquí</div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="closeModal('modal-info')">Entendido</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal login exitoso -->
+<div id="modal-login-ok" class="modal-overlay hidden">
+  <div class="modal-box">
+    <div class="modal-icon">✅</div>
+    <div class="modal-title">¡Bienvenido, Jonathan!</div>
+    <div class="modal-desc">Has iniciado sesión correctamente. Estamos preparando tu panel de trámites.</div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="closeModal('modal-login-ok');goTo('dashboard')">Ir al Dashboard →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal registro exitoso -->
+<div id="modal-registro" class="modal-overlay hidden">
+  <div class="modal-box">
+    <div class="modal-icon">🎉</div>
+    <div class="modal-title">¡Cuenta creada exitosamente!</div>
+    <div class="modal-desc">Bienvenido a TrámiteYa, Jonathan. Ahora vamos a configurar tu perfil para mostrarte tus obligaciones personalizadas.</div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="closeModal('modal-registro');goTo('onboarding')">Configurar mi perfil →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal forgot password ok -->
+<div id="modal-forgot-ok" class="modal-overlay hidden">
+  <div class="modal-box">
+    <div class="modal-icon">📧</div>
+    <div class="modal-title">¡Envío exitoso!</div>
+    <div class="modal-desc">Te enviamos las instrucciones para recuperar tu contraseña. Revisa tu bandeja de entrada y también la carpeta de spam.</div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="closeModal('modal-forgot-ok');goTo('login')">Volver al inicio de sesión</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal onboarding done -->
+<div id="modal-onb-done" class="modal-overlay hidden">
+  <div class="modal-box">
+    <div class="modal-icon">🗓️</div>
+    <div class="modal-title">¡Perfil configurado!</div>
+    <div class="modal-desc">Encontramos <strong>7 obligaciones</strong> para tu negocio este año. Tu calendario personalizado ya está listo.</div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="closeModal('modal-onb-done');goTo('dashboard')">Ver mi calendario →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal logout -->
+<div id="modal-logout" class="modal-overlay hidden">
+  <div class="modal-box">
+    <div class="modal-icon">🚪</div>
+    <div class="modal-title">¿Cerrar sesión?</div>
+    <div class="modal-desc">¿Seguro que quieres cerrar sesión? Tus datos y progreso están guardados.</div>
+    <div class="modal-actions">
+      <button class="btn-danger" onclick="closeModal('modal-logout');goTo('login')">Sí, cerrar sesión</button>
+      <button class="btn-secondary" onclick="closeModal('modal-logout')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal recordatorio -->
+<div id="modal-recordatorio" class="modal-overlay hidden">
+  <div class="modal-box">
+    <div class="modal-icon">🔔</div>
+    <div class="modal-title">Recordatorio agregado</div>
+    <div class="modal-desc">Te avisaremos 7 días antes del vencimiento por correo electrónico y notificación en la app. También recibirás un recordatorio 24 horas antes.</div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="closeModal('modal-recordatorio')">Entendido</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal asistente IA -->
+<div id="modal-asistente" class="modal-overlay hidden">
+  <div class="modal-box" style="max-width:520px">
+    <button class="modal-close" onclick="closeModal('modal-asistente')">✕</button>
+    <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem">
+      <span style="font-size:1.5rem">🤖</span>
+      <div>
+        <div class="modal-title" style="margin:0">Asistente TrámiteYa</div>
+        <div style="font-size:0.82rem;color:var(--verde)">● En línea</div>
+      </div>
+    </div>
+    <div style="height:200px;overflow-y:auto;background:var(--gris-claro);border-radius:var(--radio-btn);padding:1rem;margin-bottom:1rem;display:flex;flex-direction:column;gap:0.75rem" id="modal-chat-msgs">
+      <div class="msg-bot">¡Hola! Soy tu asistente TrámiteYa. ¿En qué puedo ayudarte hoy? Puedo orientarte sobre cualquier trámite colombiano.</div>
+    </div>
+    <div style="display:flex;gap:0.5rem;margin-bottom:1rem">
+      <input class="input-field" id="modal-chat-in" placeholder="Escribe tu pregunta..." onkeydown="if(event.key==='Enter')sendModalChat()" style="flex:1;margin:0">
+      <button class="btn-primary" onclick="sendModalChat()">Enviar</button>
+    </div>
+    <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+      <button onclick="setModalQ('¿Cómo renuevo mi RUT?')" style="background:var(--azul-claro);color:var(--azul);border:none;padding:0.4rem 0.75rem;border-radius:99px;font-size:0.82rem;cursor:pointer;font-weight:600">¿Cómo renuevo mi RUT?</button>
+      <button onclick="setModalQ('¿Cuándo vence mi declaración de renta?')" style="background:var(--azul-claro);color:var(--azul);border:none;padding:0.4rem 0.75rem;border-radius:99px;font-size:0.82rem;cursor:pointer;font-weight:600">¿Cuándo vence mi renta?</button>
+      <button onclick="setModalQ('¿Cómo pago el IVA bimestral?')" style="background:var(--azul-claro);color:var(--azul);border:none;padding:0.4rem 0.75rem;border-radius:99px;font-size:0.82rem;cursor:pointer;font-weight:600">¿Cómo pago el IVA?</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal nuevo trámite -->
+<div id="modal-nuevo-tramite" class="modal-overlay hidden">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('modal-nuevo-tramite')">✕</button>
+    <div class="modal-icon">📋</div>
+    <div class="modal-title">¿Qué trámite deseas iniciar?</div>
+    <div class="modal-desc">Selecciona el tipo de trámite que necesitas gestionar</div>
+    <div style="display:flex;flex-direction:column;gap:0.5rem">
+      <button onclick="closeModal('modal-nuevo-tramite');goTo('alert-detail')" style="padding:0.9rem;border:2px solid #e0e4ee;border-radius:var(--radio-btn);text-align:left;cursor:pointer;transition:var(--transicion);background:var(--blanco);font-size:0.95rem;font-weight:600" onmouseover="this.style.borderColor='var(--azul)'" onmouseout="this.style.borderColor='#e0e4ee'">🏢 Renovación Cámara de Comercio</button>
+      <button onclick="closeModal('modal-nuevo-tramite');showModal('modal-info','📊','Declaración de Renta','Serás redirigido a la guía completa de declaración de renta con el asistente IA.')" style="padding:0.9rem;border:2px solid #e0e4ee;border-radius:var(--radio-btn);text-align:left;cursor:pointer;transition:var(--transicion);background:var(--blanco);font-size:0.95rem;font-weight:600" onmouseover="this.style.borderColor='var(--azul)'" onmouseout="this.style.borderColor='#e0e4ee'">📊 Declaración de Renta</button>
+      <button onclick="closeModal('modal-nuevo-tramite');showModal('modal-info','📄','Actualización RUT','Serás redirigido al portal de la DIAN para actualizar tu RUT.')" style="padding:0.9rem;border:2px solid #e0e4ee;border-radius:var(--radio-btn);text-align:left;cursor:pointer;transition:var(--transicion);background:var(--blanco);font-size:0.95rem;font-weight:600" onmouseover="this.style.borderColor='var(--azul)'" onmouseout="this.style.borderColor='#e0e4ee'">📄 Actualización RUT</button>
+      <button onclick="closeModal('modal-nuevo-tramite');showModal('modal-asistente')" style="padding:0.9rem;border:2px solid #e0e4ee;border-radius:var(--radio-btn);text-align:left;cursor:pointer;transition:var(--transicion);background:var(--blanco);font-size:0.95rem;font-weight:600" onmouseover="this.style.borderColor='var(--azul)'" onmouseout="this.style.borderColor='#e0e4ee'">🤖 Otro trámite — Preguntar al asistente</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal subir documento -->
+<div id="modal-subir" class="modal-overlay hidden">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('modal-subir')">✕</button>
+    <div class="modal-title">Subir documento</div>
+    <div class="modal-desc">Selecciona el archivo oficial para tu expediente</div>
+    <div style="border:2px dashed #d0d5e0;border-radius:var(--radio-btn);padding:2rem;text-align:center;margin-bottom:1rem;cursor:pointer;transition:var(--transicion)" onmouseover="this.style.borderColor='var(--azul)'" onmouseout="this.style.borderColor='#d0d5e0'" onclick="showModal('modal-cargado')">
+      <div style="font-size:2rem;margin-bottom:0.5rem">☁️</div>
+      <div style="font-weight:600;color:var(--azul)">Haz clic para subir</div>
+      <div style="font-size:0.82rem;color:var(--gris-medio)">PDF, PNG o JPG (Máx. 10MB)</div>
+    </div>
+    <div class="input-group">
+      <label>Tipo de documento</label>
+      <select class="input-field">
+        <option>Certificado Laboral</option>
+        <option>Extracto Bancario</option>
+        <option>RUT</option>
+        <option>Declaración de Renta</option>
+        <option>Certificado CCB</option>
+        <option>Otro</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="closeModal('modal-subir');showModal('modal-cargado')">Cargar archivo</button>
+      <button class="btn-secondary" onclick="closeModal('modal-subir')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal documento cargado -->
+<div id="modal-cargado" class="modal-overlay hidden">
+  <div class="modal-box">
+    <div class="modal-icon">✅</div>
+    <div class="modal-title">¡Documento cargado!</div>
+    <div class="modal-desc">El archivo fue subido exitosamente y ya está disponible en tu expediente digital.</div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="closeModal('modal-cargado')">Entendido</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal descarga -->
+<div id="modal-descarga" class="modal-overlay hidden">
+  <div class="modal-box">
+    <div class="modal-icon">⬇️</div>
+    <div class="modal-title">Descargando documento</div>
+    <div class="modal-desc" id="modal-descarga-name">El archivo se guardará en tu carpeta de descargas en unos segundos.</div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="closeModal('modal-descarga')">Entendido</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal planes -->
+<div id="modal-planes" class="modal-overlay hidden">
+  <div class="modal-box" style="max-width:480px">
+    <button class="modal-close" onclick="closeModal('modal-planes')">✕</button>
+    <div class="modal-title">Cambiar plan</div>
+    <div class="modal-desc">Elige el plan que mejor se adapte a tus necesidades</div>
+    <div class="plan-grid">
+      <div class="plan-item" onclick="showModal('modal-info','✅','Plan actualizado','Tu plan fue cambiado exitosamente.')">
+        <div><div class="plan-name">Plan Gratuito</div><div style="font-size:0.82rem;color:var(--gris-medio)">3 alertas · Funciones básicas</div></div>
+        <div class="plan-price">$0</div>
+      </div>
+      <div class="plan-item current">
+        <div><div class="plan-name">Plan Personal ⭐</div><div style="font-size:0.82rem;color:var(--gris-medio)">Alertas ilimitadas · IA completa</div></div>
+        <div class="plan-price">$15k/mes</div>
+      </div>
+      <div class="plan-item" onclick="showModal('modal-info','🏢','Plan Empresarial seleccionado','Tu plan fue actualizado a Empresarial. Ahora tienes acceso para múltiples usuarios y trámites empresariales avanzados.')">
+        <div><div class="plan-name">Plan Empresarial</div><div style="font-size:0.82rem;color:var(--gris-medio)">Múltiples usuarios · Trámites empresariales</div></div>
+        <div class="plan-price">$35k/mes</div>
+      </div>
+      <div class="plan-item" onclick="showModal('modal-info','👔','Plan Contador Pro seleccionado','Tu plan fue actualizado a Contador Pro. Gestiona múltiples clientes desde un solo panel.')">
+        <div><div class="plan-name">Plan Contador Pro</div><div style="font-size:0.82rem;color:var(--gris-medio)">Gestión múltiples clientes</div></div>
+        <div class="plan-price">$80k/mes</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal guardado -->
+<div id="modal-guardado" class="modal-overlay hidden">
+  <div class="modal-box">
+    <div class="modal-icon">✅</div>
+    <div class="modal-title">¡Cambios guardados!</div>
+    <div class="modal-desc">Tu información fue actualizada correctamente en el sistema.</div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="closeModal('modal-guardado')">Entendido</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal contraseña -->
+<div id="modal-pass" class="modal-overlay hidden">
+  <div class="modal-box">
+    <div class="modal-icon">🔐</div>
+    <div class="modal-title">Cambio de contraseña</div>
+    <div class="modal-desc">Te enviamos un correo con las instrucciones para cambiar tu contraseña. Revisa tu bandeja de entrada.</div>
+    <div class="modal-actions">
+      <button class="btn-primary" onclick="closeModal('modal-pass')">Entendido</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal eliminar cuenta -->
+<div id="modal-delete" class="modal-overlay hidden">
+  <div class="modal-box">
+    <div class="modal-icon">⚠️</div>
+    <div class="modal-title">¿Eliminar tu cuenta?</div>
+    <div class="modal-desc">Esta acción eliminará permanentemente todos tus documentos, historial de trámites y configuraciones. <strong>No se puede deshacer.</strong></div>
+    <div class="modal-actions">
+      <button class="btn-danger" onclick="closeModal('modal-delete');showModal('modal-info','👋','Cuenta eliminada','Lamentamos que te vayas. Tu cuenta fue eliminada exitosamente.');setTimeout(()=>{closeModal('modal-info');goTo('login')},2500)">Sí, eliminar mi cuenta</button>
+      <button class="btn-secondary" onclick="closeModal('modal-delete')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal compartir logro -->
+<div id="modal-compartir" class="modal-overlay hidden">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('modal-compartir')">✕</button>
+    <div class="modal-icon">📤</div>
+    <div class="modal-title">¡Comparte tu logro!</div>
+    <div style="background:var(--gris-claro);border-radius:var(--radio-btn);padding:1rem;margin-bottom:1.25rem;font-size:0.9rem;color:var(--azul);line-height:1.5;font-style:italic">
+      "Completé mi renovación de Cámara de Comercio con TrámiteYa y ahorré $471.000 en multas. ¡Colombia avanza! 🇨🇴 #TrámiteYa"
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.75rem">
+      <button onclick="showToast('¡Abriendo WhatsApp...');closeModal('modal-compartir')" style="background:#25D366;color:white;border:none;padding:0.75rem;border-radius:var(--radio-btn);font-weight:700;cursor:pointer">WhatsApp</button>
+      <button onclick="showToast('¡Abriendo LinkedIn...');closeModal('modal-compartir')" style="background:#0077B5;color:white;border:none;padding:0.75rem;border-radius:var(--radio-btn);font-weight:700;cursor:pointer">LinkedIn</button>
+      <button onclick="showToast('¡Mensaje copiado!');closeModal('modal-compartir')" style="background:var(--gris-claro);color:var(--azul);border:none;padding:0.75rem;border-radius:var(--radio-btn);font-weight:700;cursor:pointer">Copiar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal actividad -->
+<div id="modal-actividad" class="modal-overlay hidden">
+  <div class="modal-box" style="max-width:480px">
+    <button class="modal-close" onclick="closeModal('modal-actividad')">✕</button>
+    <div class="modal-title">Historial de actividad</div>
+    <div style="display:flex;flex-direction:column;gap:0.75rem;max-height:300px;overflow-y:auto">
+      <div style="padding:0.75rem;border-bottom:1px solid #f0f0f0"><div style="font-weight:600;font-size:0.9rem">✅ Pago seguridad social procesado</div><div style="font-size:0.8rem;color:var(--gris-medio)">Ayer · Ref. #29384</div></div>
+      <div style="padding:0.75rem;border-bottom:1px solid #f0f0f0"><div style="font-weight:600;font-size:0.9rem">📄 RUT actualizado automáticamente</div><div style="font-size:0.8rem;color:var(--gris-medio)">20 de abril · Automático</div></div>
+      <div style="padding:0.75rem;border-bottom:1px solid #f0f0f0"><div style="font-weight:600;font-size:0.9rem">🔔 Alerta enviada — CCB vence pronto</div><div style="font-size:0.8rem;color:var(--gris-medio)">Hace 2 horas</div></div>
+      <div style="padding:0.75rem;border-bottom:1px solid #f0f0f0"><div style="font-weight:600;font-size:0.9rem">💰 Declaración de IVA enviada</div><div style="font-size:0.8rem;color:var(--gris-medio)">12 de febrero · DIAN</div></div>
+      <div style="padding:0.75rem"><div style="font-weight:600;font-size:0.9rem">📋 Perfil completado al 85%</div><div style="font-size:0.8rem;color:var(--gris-medio)">1 de enero · Configuración inicial</div></div>
+    </div>
+    <div class="modal-actions" style="margin-top:1rem">
+      <button class="btn-primary" onclick="closeModal('modal-actividad')">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- JAVASCRIPT -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<script>
+// ── Navegación ────────────────────────────────────────────
+const pages = ['landing','login','register','forgot','onboarding','dashboard','alert-detail','guide','summary','documents','profile'];
+let currentPage = 'landing';
+
+function goTo(page) {
+  pages.forEach(p => document.getElementById('page-'+p)?.classList.add('hidden'));
+  document.getElementById('page-'+page)?.classList.remove('hidden');
+  currentPage = page;
+  window.scrollTo(0,0);
+  if(page === 'summary') {
+    setTimeout(() => {
+      const bar = document.getElementById('summary-progress');
+      if(bar) bar.style.width = '85%';
+    }, 300);
+  }
+}
+
+// ── Login ─────────────────────────────────────────────────
+function doLogin() {
+  const email = document.getElementById('login-email')?.value;
+  const pass = document.getElementById('login-pass')?.value;
+  if(!email && !pass) {
+    showModal('modal-info','⚠️','Campos requeridos','Por favor ingresa tu correo y contraseña para continuar.');
+    return;
+  }
+  showModal('modal-login-ok');
+}
+
+// ── Modales ───────────────────────────────────────────────
+function showModal(id, icon, title, desc) {
+  if(id === 'modal-info') {
+    document.getElementById('modal-info-icon').textContent = icon || 'ℹ️';
+    document.getElementById('modal-info-title').textContent = title || 'Información';
+    document.getElementById('modal-info-desc').textContent = desc || '';
+  }
+  if(id === 'modal-descarga' && title) {
+    document.getElementById('modal-descarga-name').textContent = `"${title}" se guardará en tu carpeta de descargas en unos segundos.`;
+  }
+  document.getElementById(id)?.classList.remove('hidden');
+}
+
+function closeModal(id) {
+  document.getElementById(id)?.classList.add('hidden');
+}
+
+// Cerrar modal al hacer clic fuera
+document.addEventListener('click', e => {
+  if(e.target.classList.contains('modal-overlay')) {
+    e.target.classList.add('hidden');
+  }
+});
+
+// ── Toast ─────────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+// ── Onboarding ────────────────────────────────────────────
+let onbStep = 1;
+const steps = [null,20,40,60,80,100];
+
+function onbNext(n) {
+  document.getElementById('onb-step-'+onbStep)?.classList.add('hidden');
+  onbStep = n;
+  document.getElementById('onb-step-'+n)?.classList.remove('hidden');
+  const pct = steps[n];
+  document.getElementById('onb-progress').style.width = pct+'%';
+  document.getElementById('step-label').textContent = `Paso ${n} de 5`;
+  document.getElementById('step-pct').textContent = pct+'%';
+}
+
+function selectOption(btn, stepId) {
+  document.querySelectorAll(`#${stepId} .option-btn`).forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+
+// ── Notificaciones ────────────────────────────────────────
+function toggleNotif() {
+  const panel = document.getElementById('notif-panel');
+  panel?.classList.toggle('hidden');
+}
+document.addEventListener('click', e => {
+  const panel = document.getElementById('notif-panel');
+  if(panel && !panel.contains(e.target) && !e.target.classList.contains('notif-btn') && !e.target.closest('.notif-btn')) {
+    panel.classList.add('hidden');
+  }
+});
+
+// ── Filtros dashboard ─────────────────────────────────────
+function filterTab(btn, tipo) {
+  document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.obl-card').forEach(c => {
+    if(tipo === 'todas') c.style.display = '';
+    else c.style.display = c.dataset.tipo === tipo ? '' : 'none';
+  });
+}
+
+function filterObligs() {
+  const q = document.getElementById('search-input')?.value.toLowerCase();
+  document.querySelectorAll('.obl-card').forEach(c => {
+    const txt = c.querySelector('.obl-title')?.textContent.toLowerCase();
+    c.style.display = (!q || txt?.includes(q)) ? '' : 'none';
+  });
+}
+
+// ── Checkboxes detalle ────────────────────────────────────
+let checked = [false,false,false,false];
+
+function toggleCheck(i) {
+  checked[i] = !checked[i];
+  const item = document.getElementById('chk-'+i);
+  const box = document.getElementById('chk-box-'+i);
+  if(checked[i]) {
+    item.classList.add('checked');
+    box.textContent = '✓';
+    showToast('Documento marcado como listo ✓');
+  } else {
+    item.classList.remove('checked');
+    box.textContent = '';
+  }
+  const total = checked.filter(Boolean).length;
+  const pct = Math.round(total/4*100);
+  const progressEl = document.getElementById('detail-progress');
+  const labelEl = document.getElementById('progress-label');
+  if(progressEl) progressEl.style.width = pct+'%';
+  if(labelEl) labelEl.textContent = `${total} de 4 documentos listos`;
+  const banner = document.getElementById('all-checked-banner');
+  if(banner) {
+    if(total === 4) {
+      banner.classList.remove('hidden');
+      banner.style.display = 'flex';
+      setTimeout(() => showModal('modal-info','🎉','¡Documentos completos!','Tienes todos los documentos listos. Puedes iniciar el trámite ahora.'), 500);
+    } else {
+      banner.classList.add('hidden');
+    }
+  }
+}
+
+// ── Pasos guía ────────────────────────────────────────────
+let guideSteps = [true, false, false, false];
+let currentStep = 2;
+
+function markStep(n) {
+  if(n > currentStep) { showToast('Completa el paso actual primero'); return; }
+  guideSteps[n-1] = true;
+  const el = document.getElementById('step-g-'+n);
+  const num = document.getElementById('stepnum-'+n);
+  if(el) { el.classList.remove('current'); el.classList.add('done'); }
+  if(num) num.textContent = '✓';
+  const next = n + 1;
+  if(next <= 4) {
+    const nextEl = document.getElementById('step-g-'+next);
+    const nextNum = document.getElementById('stepnum-'+next);
+    if(nextEl) nextEl.classList.add('current');
+    currentStep = next;
+  }
+  const done = guideSteps.filter(Boolean).length;
+  const pct = Math.round(done/4*100);
+  const gp = document.getElementById('guide-progress');
+  const gpct = document.getElementById('guide-pct');
+  if(gp) gp.style.width = pct+'%';
+  if(gpct) gpct.textContent = pct+'%';
+  showToast(`Paso ${n} completado ✓`);
+  if(n === 4) {
+    setTimeout(() => showModal('modal-info','🎉','¡Trámite completado!','Has completado todos los pasos. Tu renovación fue registrada exitosamente.'), 500);
+    setTimeout(() => { closeModal('modal-info'); goTo('summary'); }, 3000);
+  }
+}
+
+// ── Chat guía ────────────────────────────────────────────
+const chatResponses = {
+  'rues': 'El formulario RUES lo encuentras en rues.com.co, sección "Renovación de matrícula". Solo necesitas tu NIT. 📋',
+  'pago': 'Puedes pagar con tarjeta débito/crédito, PSE o en efectivo en cualquier corresponsal bancario. El valor varía según tu patrimonio líquido. 💳',
+  'documentos': 'Necesitas: formulario RUES, cédula del representante legal, estados financieros 2025 y comprobante de pago. ¿Ya los tienes todos? 📂',
+  'plazo': 'Tienes hasta el 31 de marzo para renovar. Si renuevas después de esa fecha, tendrás que pagar una sanción adicional. ⏰',
+  'costo': 'El costo depende del patrimonio de tu empresa. Para una empresa pequeña suele ser entre $100.000 y $500.000 pesos. 💰',
+  'certificado': 'Una vez hagas el pago, el certificado de renovación se genera automáticamente en el portal RUES. Lo puedes descargar de inmediato. ✅',
+};
+
+function sendChat() {
+  const input = document.getElementById('chat-in');
+  const msgs = document.getElementById('chat-msgs');
+  if(!input || !msgs || !input.value.trim()) return;
+  const userMsg = input.value.trim();
+  const userBubble = document.createElement('div');
+  userBubble.className = 'msg-user';
+  userBubble.textContent = userMsg;
+  msgs.appendChild(userBubble);
+  input.value = '';
+  msgs.scrollTop = msgs.scrollHeight;
+  setTimeout(() => {
+    const botBubble = document.createElement('div');
+    botBubble.className = 'msg-bot';
+    const lower = userMsg.toLowerCase();
+    let resp = 'Entendido. Para ese tema te recomiendo revisar el portal oficial de la Cámara de Comercio o llamar al 383 0300 en Bogotá. ¿Tienes otra duda? 😊';
+    for(const [key, val] of Object.entries(chatResponses)) {
+      if(lower.includes(key)) { resp = val; break; }
+    }
+    botBubble.textContent = resp;
+    msgs.appendChild(botBubble);
+    msgs.scrollTop = msgs.scrollHeight;
+  }, 900);
+}
+
+// ── Chat modal asistente ──────────────────────────────────
+function sendModalChat() {
+  const input = document.getElementById('modal-chat-in');
+  const msgs = document.getElementById('modal-chat-msgs');
+  if(!input || !msgs || !input.value.trim()) return;
+  const userMsg = input.value.trim();
+  const userBubble = document.createElement('div');
+  userBubble.className = 'msg-user';
+  userBubble.textContent = userMsg;
+  msgs.appendChild(userBubble);
+  input.value = '';
+  msgs.scrollTop = msgs.scrollHeight;
+  setTimeout(() => {
+    const botBubble = document.createElement('div');
+    botBubble.className = 'msg-bot';
+    const lower = userMsg.toLowerCase();
+    const modalResponses = {
+      'rut': 'Para actualizar tu RUT ingresa a muisca.dian.gov.co con tu usuario y contraseña. Ve a "Actualizar RUT" y modifica los datos que necesitas. Es gratuito y toma menos de 10 minutos. 📄',
+      'renta': 'La declaración de renta 2025 (año gravable) se presenta entre abril y mayo de 2026. La fecha exacta depende de los últimos dígitos de tu NIT. ¿Quieres que te diga tu fecha exacta? 📅',
+      'iva': 'El IVA bimestral se declara cada 2 meses. Los períodos son: ene-feb, mar-abr, may-jun, jul-ago, sep-oct, nov-dic. El plazo es el 12 del mes siguiente al período. 💰',
+      'camara': 'La renovación de Cámara de Comercio se hace antes del 31 de marzo cada año en el portal RUES (rues.com.co). 🏢',
+      'multa': 'Para evitar multas, lo más importante es no presentar nada tarde. TrámiteYa te avisará 30, 15 y 5 días antes de cada vencimiento. 🔔',
+    };
+    let resp = 'Buena pregunta. Para darte una respuesta más precisa necesitaría saber más detalles de tu situación. ¿Puedes contarme un poco más? 😊';
+    for(const [key, val] of Object.entries(modalResponses)) {
+      if(lower.includes(key)) { resp = val; break; }
+    }
+    botBubble.textContent = resp;
+    msgs.appendChild(botBubble);
+    msgs.scrollTop = msgs.scrollHeight;
+  }, 900);
+}
+
+function setModalQ(q) {
+  const input = document.getElementById('modal-chat-in');
+  if(input) { input.value = q; sendModalChat(); }
+}
+
+// ── Sidebar activo ────────────────────────────────────────
+function activeSidebar(el) {
+  el.closest('.sidebar-nav')?.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ── Toggles perfil ────────────────────────────────────────
+function toggleSwitch(id) {
+  const el = document.getElementById(id);
+  if(el) {
+    el.classList.toggle('on');
+    showToast(el.classList.contains('on') ? 'Activado ✓' : 'Desactivado');
+  }
+}
+
+// ── Init ──────────────────────────────────────────────────
+goTo('landing');
+</script>
+</body>
+</html>
